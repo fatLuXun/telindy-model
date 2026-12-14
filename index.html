@@ -1,0 +1,2850 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="author" content="黄耀锋">
+  <title>TELINDY Plus｜300mm 立式炉管交互式操作教学演示手机版｜黄耀锋</title>
+  <style>
+    :root {
+      --ink: #152b3a;
+      --muted: #617587;
+      --blue: #007da8;
+      --blue-dark: #006484;
+      --line: rgba(102, 130, 150, 0.22);
+      --panel: rgba(248, 251, 253, 0.94);
+      --shadow: 0 14px 40px rgba(24, 48, 66, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #e9eff3;
+      color: var(--ink);
+      font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+    }
+
+    #viewport, #scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    #scene { display: block; outline: none; touch-action: none; }
+
+    .control-panel {
+      position: fixed;
+      z-index: 10;
+      top: 18px;
+      left: 18px;
+      width: 306px;
+      max-height: calc(100vh - 78px);
+      overflow-y: auto;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.86);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      scrollbar-width: thin;
+    }
+
+    .eyebrow {
+      margin: 0 0 5px;
+      color: var(--blue);
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.3;
+      letter-spacing: -0.3px;
+    }
+
+    .subtitle {
+      margin: 6px 0 13px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .dimension {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding: 9px 10px;
+      border: 1px solid rgba(0, 125, 168, 0.15);
+      border-radius: 9px;
+      background: rgba(0, 125, 168, 0.055);
+      color: #345468;
+      font-size: 11px;
+    }
+
+    .dimension strong { color: var(--blue-dark); font-size: 12px; }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 15px 0 8px;
+      color: #526a7b;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+    }
+
+    .section-title::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: var(--line);
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid #cfdae2;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.9);
+      color: #29485c;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.18s, background 0.18s, color 0.18s, transform 0.18s;
+    }
+
+    button:hover {
+      border-color: #65a9c4;
+      background: #f2fafc;
+      color: var(--blue-dark);
+    }
+
+    button:active { transform: translateY(1px); }
+    button:focus-visible { outline: 2px solid #35a4ca; outline-offset: 2px; }
+
+    .button-grid button { min-height: 36px; padding: 7px 8px; }
+
+    button.primary {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: white;
+    }
+
+    button.primary:hover { background: var(--blue-dark); color: white; }
+    button.active:not(.primary) { border-color: #54a9c8; background: #e4f4f9; color: #006f93; }
+
+    .slider-row { margin-top: 12px; }
+    .slider-label { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 11px; color: var(--muted); }
+    .slider-label output { color: var(--blue-dark); font-weight: 750; font-variant-numeric: tabular-nums; }
+
+    input[type="range"] {
+      width: 100%;
+      height: 4px;
+      margin: 5px 0;
+      border-radius: 4px;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    .part-list { display: grid; gap: 6px; }
+
+    .part-button {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: 34px;
+      padding: 7px 10px;
+      text-align: left;
+      font-weight: 550;
+    }
+
+    .part-button::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      margin-right: 9px;
+      border: 1px solid #7b9daf;
+      border-radius: 50%;
+      background: transparent;
+    }
+
+    .part-button:hover::before, .part-button.selected::before { border-color: var(--blue); background: var(--blue); }
+    .part-button.selected { border-color: #71b4cc; background: #eaf7fb; color: #006d90; }
+
+    .model-note {
+      margin: 13px 0 0;
+      padding-top: 11px;
+      border-top: 1px solid var(--line);
+      color: #758695;
+      font-size: 10px;
+      line-height: 1.55;
+    }
+
+    .info-card {
+      position: fixed;
+      z-index: 12;
+      top: 18px;
+      right: 18px;
+      width: min(370px, calc(100vw - 36px));
+      max-height: calc(100vh - 78px);
+      overflow-y: auto;
+      padding: 21px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 16px;
+      background: rgba(250, 252, 253, 0.96);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+      animation: card-in 0.22s ease-out;
+    }
+
+    @keyframes card-in {
+      from { opacity: 0; transform: translateX(10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .close-button {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 29px;
+      height: 29px;
+      padding: 0;
+      border-color: transparent;
+      background: transparent;
+      color: #6d8190;
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 1;
+    }
+
+    .info-card h2 { margin: 3px 30px 2px 0; font-size: 21px; line-height: 1.35; }
+    .english-name { margin: 0 25px 15px 0; color: var(--blue); font-size: 12px; font-weight: 650; line-height: 1.45; }
+
+    .info-section { padding: 12px 0; border-top: 1px solid var(--line); }
+    .info-section h3 { margin: 0 0 6px; color: #4b6679; font-size: 11px; letter-spacing: 0.6px; }
+    .info-section p { margin: 0; color: #344f62; font-size: 12px; line-height: 1.75; }
+    .info-section ul { margin: 0; padding-left: 18px; color: #344f62; font-size: 12px; line-height: 1.75; }
+    .info-section li { margin: 3px 0; }
+
+    .safety-note {
+      margin-top: 4px;
+      padding: 10px 11px;
+      border-left: 3px solid #d59a37;
+      border-radius: 3px 7px 7px 3px;
+      background: #fff7e9;
+      color: #725525;
+      font-size: 11px;
+      line-height: 1.65;
+    }
+
+    #labels { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+
+    .part-label {
+      position: absolute;
+      left: 0;
+      top: 0;
+      padding: 5px 8px;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      border-radius: 6px;
+      background: rgba(24, 47, 63, 0.82);
+      box-shadow: 0 4px 12px rgba(12, 31, 43, 0.18);
+      color: white;
+      font-size: 10px;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.15s, background 0.15s;
+      backdrop-filter: blur(5px);
+    }
+
+    .part-label::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 1px;
+      height: 13px;
+      background: rgba(30, 79, 103, 0.65);
+    }
+
+    .part-label.selected { background: rgba(0, 125, 168, 0.94); }
+
+    .footer-hint {
+      position: fixed;
+      z-index: 9;
+      left: 50%;
+      bottom: 16px;
+      transform: translateX(-50%);
+      max-width: calc(100vw - 36px);
+      padding: 8px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 20px;
+      background: rgba(248, 251, 253, 0.87);
+      box-shadow: 0 5px 20px rgba(28, 54, 70, 0.1);
+      color: #546e80;
+      font-size: 11px;
+      white-space: nowrap;
+      backdrop-filter: blur(10px);
+    }
+
+    .footer-hint b { color: #264e66; font-weight: 650; }
+
+    #loading {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      background: #edf3f6;
+      color: #355267;
+      transition: opacity 0.35s;
+    }
+
+    #loading.done { opacity: 0; pointer-events: none; }
+    #loading p { margin: 15px 0 4px; font-size: 14px; }
+    #loading small { max-width: 420px; padding: 0 20px; color: #7a8f9e; font-size: 11px; text-align: center; line-height: 1.6; }
+
+    .spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid #c9dce6;
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+      /* 深蓝灰工业教学界面；模型本身的颜色与面板布局不变。 */
+    :root {
+      --ink: #e8f1f6;
+      --muted: #91a9b8;
+      --blue: #42b9df;
+      --blue-dark: #77d5ef;
+      --line: rgba(132, 169, 190, 0.20);
+      --panel: rgba(14, 29, 42, 0.95);
+      --shadow: 0 16px 44px rgba(3, 15, 25, 0.28);
+    }
+
+    .control-panel, .info-card, .simulation-panel {
+      border-color: rgba(119, 170, 196, 0.28);
+      background: var(--panel);
+      color: var(--ink);
+      box-shadow: var(--shadow);
+    }
+
+    h1, .info-card h2 { color: #f3f8fb; }
+    .subtitle, .model-note, .section-title, .slider-label { color: #8fa8b8; }
+    .dimension { border-color: rgba(66, 185, 223, 0.25); background: rgba(66, 185, 223, 0.08); color: #a7c1d0; }
+    .dimension strong { color: #82d7ee; }
+    .author { margin: -7px 0 12px; color: #6f91a6; font-size: 10px; letter-spacing: 0.5px; }
+
+    button {
+      border-color: #365166;
+      background: #1b3447;
+      color: #c9dce7;
+    }
+    button:hover { border-color: #4aa9ca; background: #24465b; color: #effaff; }
+    button.primary { border-color: #007f9e; background: #007f9e; color: #fff; }
+    button.primary:hover { background: #006d88; }
+    button.active:not(.primary), .part-button.selected { border-color: #3e9fbd; background: #173f50; color: #8ee2f5; }
+    .part-button::before { border-color: #66899e; }
+    .part-button:hover::before, .part-button.selected::before { border-color: #48c4e5; background: #48c4e5; }
+    .slider-label output { color: #83d6eb; }
+
+    select {
+      width: 100%;
+      min-height: 32px;
+      padding: 6px 8px;
+      border: 1px solid #365166;
+      border-radius: 6px;
+      outline: none;
+      background: #152d3e;
+      color: #d5e5ed;
+      font: inherit;
+      font-size: 11px;
+    }
+    select:focus { border-color: #4fb5d4; }
+
+    .accuracy-legend { margin-top: 8px; color: #7997a9; font-size: 9px; line-height: 1.6; }
+    .accuracy-legend b { color: #b6d2df; }
+
+    .info-card {
+      top: auto;
+      bottom: 56px;
+      width: min(400px, calc(100vw - 36px));
+      max-height: 43vh;
+      background: rgba(14, 29, 42, 0.975);
+    }
+    .english-name { color: #64c8e5; }
+    .info-section h3 { color: #85aabd; }
+    .info-section p, .info-section ul { color: #c2d5df; }
+    .safety-note { border-left-color: #e2a83e; background: rgba(108, 75, 24, 0.27); color: #ecd39e; }
+    .confidence-box { margin-top: 12px; padding: 10px; border: 1px solid #35596d; border-radius: 7px; background: #142f40; }
+    .confidence-box strong { display: block; margin-bottom: 4px; color: #77d1e9; font-size: 11px; }
+    .confidence-box p { margin: 0; color: #aac4d2; font-size: 10px; line-height: 1.6; }
+
+    .simulation-panel {
+      position: fixed;
+      z-index: 11;
+      top: 18px;
+      right: 18px;
+      width: 400px;
+      max-height: 46vh;
+      overflow-y: auto;
+      padding: 16px;
+      border-radius: 14px;
+      backdrop-filter: blur(16px);
+      scrollbar-width: thin;
+    }
+    .sim-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .sim-header h2 { margin: 0; color: #f3f8fb; font-size: 15px; letter-spacing: 0.3px; }
+    .sim-header p { margin: 3px 0 0; color: #718fa2; font-size: 9px; letter-spacing: 1px; }
+    .status-pill { flex: none; padding: 5px 8px; border: 1px solid #2f8d68; border-radius: 12px; background: rgba(35, 153, 102, 0.15); color: #72dfad; font-size: 9px; font-weight: 750; }
+    .status-pill.warning { border-color: #a98636; background: rgba(194, 144, 38, 0.15); color: #f0c86e; }
+    .status-pill.alarm { border-color: #bd4d53; background: rgba(197, 52, 61, 0.18); color: #ff9096; }
+    .status-pill.off { border-color: #506778; background: rgba(77, 99, 114, 0.15); color: #9fb3bf; }
+
+    .stage-readout { margin: 12px 0 9px; padding: 10px; border-left: 3px solid #36a9cd; border-radius: 3px 7px 7px 3px; background: #142f41; }
+    .stage-readout small { display: block; margin-bottom: 3px; color: #7697a9; font-size: 9px; }
+    .stage-readout strong { color: #e5f5fa; font-size: 14px; }
+    .stage-readout span { display: block; margin-top: 3px; color: #74bfd5; font-size: 9px; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .stat { min-width: 0; padding: 7px 8px; border: 1px solid #29485b; border-radius: 6px; background: rgba(20, 45, 61, 0.7); }
+    .stat small { display: block; color: #718fa2; font-size: 8px; letter-spacing: 0.4px; }
+    .stat strong { display: block; margin-top: 3px; overflow: hidden; color: #dcecf3; font-size: 12px; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+    .stat strong.hot { color: #ffac69; }
+    .stat strong.safe { color: #6edaa8; }
+    .stat strong.danger { color: #ff7c83; }
+
+    .chart-wrap { position: relative; margin-top: 9px; padding: 6px; border: 1px solid #29485b; border-radius: 7px; background: #0d2231; }
+    #tempChart { display: block; width: 100%; height: 104px; }
+    .chart-caption { display: flex; justify-content: space-between; margin-top: 3px; color: #6e8c9e; font-size: 8px; }
+    .chart-caption .actual { color: #63d0e9; }
+    .chart-caption .target { color: #e5b85e; }
+
+    .timeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 10px 0; }
+    .timeline-item { position: relative; min-height: 37px; padding: 5px 3px; border: 1px solid #2a4657; border-radius: 5px; color: #668697; text-align: center; font-size: 7px; line-height: 1.25; }
+    .timeline-item::before { content: ""; display: block; width: 6px; height: 6px; margin: 0 auto 4px; border-radius: 50%; background: #3b5667; }
+    .timeline-item.done { border-color: #2c677b; color: #8db9c8; }
+    .timeline-item.done::before { background: #3b9cba; }
+    .timeline-item.active { border-color: #3caf7c; background: rgba(48, 160, 113, 0.12); color: #b7efd4; }
+    .timeline-item.active::before { background: #52d99c; box-shadow: 0 0 8px #42b682; }
+
+    .sim-controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .sim-controls button { min-height: 30px; padding: 5px 3px; font-size: 9px; }
+    .sim-controls .start { border-color: #2e9a6c; background: #176343; color: #d9f8e9; }
+    .sim-controls .alarm-demo { border-color: #a07332; color: #f0ca7d; }
+    .sim-controls .emo-demo { border-color: #a74349; background: #632a2e; color: #ffd5d7; }
+    .view-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 6px; }
+    .view-controls button { min-height: 31px; font-size: 9px; }
+
+    .signal-row { display: grid; grid-template-columns: 1.35fr 0.85fr 0.65fr 0.65fr; gap: 5px; margin-top: 8px; }
+    .signal-row label { min-width: 0; color: #7693a4; font-size: 8px; }
+    .signal-row select { min-height: 28px; margin-top: 3px; padding: 3px 4px; font-size: 9px; }
+    .tower-preview { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: #7493a4; font-size: 8px; }
+    .light-dot { width: 9px; height: 9px; border-radius: 50%; opacity: 0.2; }
+    .light-dot.green { background: #4ee39b; box-shadow: 0 0 8px #4ee39b; }
+    .light-dot.yellow { background: #f0bd4e; box-shadow: 0 0 8px #f0bd4e; }
+    .light-dot.red { background: #ff5d65; box-shadow: 0 0 8px #ff5d65; }
+
+    .alarm-banner { margin-top: 8px; padding: 8px; border: 1px solid #a7464c; border-radius: 6px; background: rgba(120, 35, 40, 0.28); color: #ffc1c4; font-size: 9px; line-height: 1.55; }
+    .alarm-banner.notice { border-color: #8b753b; background: rgba(112, 88, 30, 0.24); color: #ead498; }
+    .demo-disclaimer { margin: 9px 0 0; color: #617f90; font-size: 8px; line-height: 1.55; }
+
+    #hotspots { position: fixed; inset: 0; z-index: 7; overflow: hidden; pointer-events: none; }
+    .component-hotspot {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 24px;
+      padding: 3px 7px 3px 3px;
+      border-color: rgba(80, 207, 235, 0.75);
+      border-radius: 13px;
+      background: rgba(10, 37, 51, 0.88);
+      color: #d8f6ff;
+      box-shadow: 0 0 0 3px rgba(44, 177, 207, 0.12);
+      font-size: 9px;
+      white-space: nowrap;
+      pointer-events: auto;
+      transform: translate(-12px, -12px);
+    }
+    .component-hotspot .hotspot-number { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: #29a9ca; color: #fff; font-size: 9px; }
+    .component-hotspot.selected { border-color: #a5efff; background: #12617a; box-shadow: 0 0 0 4px rgba(65, 205, 236, 0.2); }
+    .component-hotspot:active { transform: translate(-12px, -11px); }
+    .component-select { margin-top: 3px; }
+    .demo-badge { display: inline-block; margin-left: 4px; padding: 1px 4px; border: 1px solid #5b5131; border-radius: 3px; color: #d7bd73; font-size: 7px; }
+
+    @media (max-width: 1050px) {
+      .simulation-panel { width: 350px; }
+      .control-panel { width: 280px; }
+    }
+
+    .mobile-title, .mobile-toolbar { display: none; }
+
+    @media (max-width: 760px) {
+      .control-panel { top: 10px; left: 10px; width: 260px; max-height: 45vh; padding: 14px; }
+      .simulation-panel { top: auto; left: 10px; right: 10px; bottom: 50px; width: auto; max-height: 37vh; padding: 12px; }
+      h1 { font-size: 17px; }
+      .subtitle { margin-bottom: 9px; }
+      .info-card { top: auto; right: 10px; bottom: 52px; width: min(350px, calc(100vw - 20px)); max-height: 45vh; padding: 17px; }
+      .footer-hint { bottom: 9px; padding: 7px 10px; font-size: 9px; }
+      .footer-hint .wide-only { display: none; }
+      .part-label { font-size: 9px; }
+    /* 手机版仅调整界面：默认收起面板，三个小按钮控制单个半屏抽屉。 */
+    .mobile-title {
+      position: fixed;
+      z-index: 30;
+      top: calc(7px + env(safe-area-inset-top));
+      left: 8px;
+      right: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border: 1px solid rgba(119, 170, 196, 0.28);
+      border-radius: 10px;
+      background: rgba(14, 29, 42, 0.88);
+      color: #eef8fc;
+      box-shadow: 0 5px 18px rgba(3, 15, 25, 0.18);
+      pointer-events: none;
+      backdrop-filter: blur(12px);
+    }
+    .mobile-title strong { display: block; font-size: 13px; line-height: 1.2; }
+    .mobile-title small { display: block; margin-top: 2px; color: #87a4b5; font-size: 8px; }
+    .mobile-title .status-pill { font-size: 8px; }
+    .mobile-toolbar {
+      position: fixed;
+      z-index: 45;
+      left: 50%;
+      bottom: calc(7px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+      width: min(340px, calc(100vw - 16px));
+      padding: 5px;
+      border: 1px solid rgba(119, 170, 196, 0.30);
+      border-radius: 12px;
+      background: rgba(14, 29, 42, 0.94);
+      box-shadow: 0 7px 22px rgba(3, 15, 25, 0.25);
+      transform: translateX(-50%);
+      backdrop-filter: blur(12px);
+    }
+    .mobile-toolbar button { min-height: 32px; padding: 5px 8px; font-size: 11px; }
+    .mobile-toolbar button.active { border-color: #42b9df; background: #17617a; color: #effaff; }
+
+    .control-panel, .simulation-panel, .info-card {
+      top: auto;
+      left: 8px;
+      right: 8px;
+      bottom: calc(57px + env(safe-area-inset-bottom));
+      width: auto;
+      max-height: 39vh;
+      padding: 14px;
+      border-radius: 14px;
+      z-index: 40;
+    }
+    .simulation-panel { max-height: 43vh; }
+    .info-card { max-height: 43vh; }
+    .control-panel > .eyebrow, .control-panel > h1, .control-panel > .subtitle, .control-panel > .author { display: none; }
+    .control-panel .dimension { margin-bottom: 9px; }
+    .control-panel .part-list { grid-template-columns: 1fr 1fr; }
+    .control-panel .part-button { min-height: 31px; padding: 5px 7px; font-size: 10px; }
+    .control-panel .section-title { margin-top: 10px; }
+    .control-panel .model-note { font-size: 9px; }
+    .sim-header p { display: none; }
+    .stage-readout { margin-top: 9px; }
+    #tempChart { height: 76px; }
+    .signal-row { grid-template-columns: 1fr 1fr; }
+    .component-hotspot { padding: 3px; border-radius: 50%; }
+    .component-hotspot > span:last-child { display: none; }
+    .part-label { padding: 3px 5px; font-size: 8px; }
+    .footer-hint { display: none; }
+
+    @media (orientation: landscape) and (max-height: 600px) {
+      .control-panel, .simulation-panel, .info-card {
+        top: 8px;
+        right: 8px;
+        bottom: 54px;
+        left: auto;
+        width: 320px;
+        max-height: none;
+      }
+      .mobile-title { right: auto; width: 250px; }
+    }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="viewport"><canvas id="scene" aria-label="TELINDY Plus 三维交互模型"></canvas></div>
+
+  <div class="mobile-title">
+    <div><strong>TELINDY Plus · 手机版</strong><small>300 mm 立式炉管教学演示 · 建模：黄耀锋</small></div>
+    <span id="mobileStatus" class="status-pill off">POWER OFF</span>
+  </div>
+
+  <aside class="control-panel" aria-label="模型控制面板">
+    <p class="eyebrow">300 mm Vertical Furnace</p>
+    <h1>TELINDY / TELINDY Plus</h1>
+    <p class="subtitle">12 英寸立式炉管机台 · 交互式操作教学演示</p>
+    <p class="author">建模 / Modeling：黄耀锋</p>
+    <div class="dimension"><span>宽 × 深 × 高（约）</span><strong>0.92 × 2.45 × 2.91 m</strong></div>
+
+    <div class="button-grid">
+      <button id="explodeButton" class="primary" type="button">爆炸视图</button>
+      <button id="resetButton" type="button">复位视角</button>
+      <button id="rotateButton" type="button" aria-pressed="false">自动旋转：关</button>
+      <button id="labelsButton" class="active" type="button" aria-pressed="true">部件标签：开</button>
+    </div>
+
+    <div class="slider-row">
+      <label class="slider-label" for="explodeSlider"><span>爆炸程度</span><output id="explodeOutput">0%</output></label>
+      <input id="explodeSlider" type="range" min="0" max="100" value="0" step="1" aria-label="爆炸程度">
+    </div>
+
+    <div class="section-title">核心部件快速选择</div>
+    <div class="part-list">
+      <button class="part-button" type="button" data-part="overview">整机概览</button>
+      <button class="part-button" type="button" data-part="efem">前端装载与传输区 EFEM</button>
+      <button class="part-button" type="button" data-part="furnace">立式炉体与侧柜</button>
+      <button class="part-button" type="button" data-part="top">顶部排风 / 散热模块</button>
+      <button class="part-button" type="button" data-part="rear">后端厂务接口</button>
+      <button class="part-button" type="button" data-part="base">底座支撑</button>
+    </div>
+
+    <div class="section-title">教学组件 / Components</div>
+    <select id="componentSelect" class="component-select" aria-label="选择正面或内部教学组件">
+      <option value="">选择组件查看双语说明…</option>
+      <optgroup label="正面可见结构 · Front / B">
+        <option value="hmi">01 主显示窗 · Main Display</option>
+        <option value="functionKeys">02 小型功能键 · Function Keys</option>
+        <option value="auxDisplay">03 辅助显示窗 · Auxiliary Display</option>
+        <option value="workChamber">04 中央作业腔 · Work Chamber</option>
+        <option value="operationPanel">05 控制带 · Operation Panel</option>
+        <option value="safetyControl">06 红黄安全组件 · Safety Control</option>
+        <option value="identityBand">07 标识色带 · Identity Band</option>
+        <option value="lowerDoor">08 下部柜门 · Lower Door</option>
+      </optgroup>
+      <optgroup label="内部教学组件 · Internal / C + D">
+        <option value="processTube">09 工艺管 · Process Tube</option>
+        <option value="heater">10 加热器 · Heater</option>
+        <option value="heaterZone">11 独立温区 · Heater Zones</option>
+        <option value="thermocouple">12 热电偶 · Thermocouples</option>
+        <option value="quartzBoat">13 石英晶舟 · Quartz Boat</option>
+        <option value="wafer">14 300 mm 晶圆 · Wafers</option>
+        <option value="boatElevator">15 晶舟升降机构 · Boat Elevator</option>
+        <option value="gasDelivery">16 气体输送 · Gas Delivery</option>
+        <option value="mfc">17 质量流量控制器 · MFC</option>
+        <option value="vacuumExhaust">18 真空与排气 · Vacuum / Exhaust</option>
+        <option value="pcw">19 工艺冷却水 · PCW</option>
+        <option value="electricalCabinet">20 电气控制区 · Electrical Cabinet</option>
+      </optgroup>
+    </select>
+    <p class="accuracy-legend"><b>A</b> 官方资料确认　<b>B</b> 照片可观察<br><b>C</b> 行业通用原理　<b>D</b> 本页演示模拟</p>
+
+    <p class="model-note">纯三维几何与高分辨率 Canvas 铭牌，不使用参考图贴片。结构为教学抽象，具体配置、接口和维修步骤以原厂手册及厂内 SOP 为准。</p>
+  </aside>
+
+  <aside class="simulation-panel" aria-label="操作教学模拟监控面板">
+    <div class="sim-header">
+      <div><h2>操作教学监控 <span class="demo-badge">DEMO</span></h2><p>OPERATION LEARNING · NOT CONNECTED TO EQUIPMENT</p></div>
+      <span id="statusPill" class="status-pill off">POWER OFF</span>
+    </div>
+    <div class="stage-readout">
+      <small>当前阶段 / CURRENT STAGE</small>
+      <strong id="stageName">POWER OFF · 未启动</strong>
+      <span id="stageDetail">点击 START 开始纯教学时序；不代表真实设备操作步骤。</span>
+    </div>
+    <div class="stats-grid">
+      <div class="stat"><small>当前温度 / ACTUAL</small><strong id="actualTemp">25 °C</strong></div>
+      <div class="stat"><small>目标温度 / TARGET</small><strong id="targetTemp">25 °C</strong></div>
+      <div class="stat"><small>演示时间 / ELAPSED</small><strong id="elapsedTime">00:00</strong></div>
+      <div class="stat"><small>晶圆 / WAFERS</small><strong id="waferCount">20 · 示意</strong></div>
+      <div class="stat"><small>晶舟位置 / BOAT</small><strong id="boatPosition">工艺位 · PROCESS</strong></div>
+      <div class="stat"><small>气体状态 / GAS · D</small><strong id="gasState" class="safe">关闭 · OFF</strong></div>
+    </div>
+    <div class="chart-wrap">
+      <canvas id="tempChart" width="720" height="220" aria-label="演示温度历史曲线"></canvas>
+      <div class="chart-caption"><span class="actual">— 实际 / Actual</span><span class="target">--- 目标 / Target</span><span>800°C 仅为演示设定</span></div>
+    </div>
+    <div id="timeline" class="timeline" aria-label="十阶段教学流程"></div>
+    <div class="sim-controls">
+      <button id="startSim" class="start" type="button">START<br>开始</button>
+      <button id="pauseSim" type="button">PAUSE<br>暂停</button>
+      <button id="stopSim" type="button">STOP<br>普通停止</button>
+      <button id="resetSim" type="button">RESET<br>演示复位</button>
+      <button id="alarmSim" class="alarm-demo" type="button">ALARM DEMO<br>通用报警</button>
+      <button id="emoSim" class="emo-demo" type="button">EMO DEMO<br>紧急状态</button>
+    </div>
+    <div class="view-controls">
+      <button id="sectionView" type="button" aria-pressed="false">SECTION VIEW · 剖视：关</button>
+      <button id="componentMode" type="button" aria-pressed="false">COMPONENT MODE · 热点：关</button>
+    </div>
+    <div class="signal-row">
+      <label>塔灯情景 / D<select id="towerScenario">
+        <option value="auto">AUTO · 随演示</option>
+        <option value="ready">READY</option><option value="running">RUNNING</option>
+        <option value="complete">COMPLETE</option><option value="warning">WARNING</option>
+        <option value="maintenance">MAINTENANCE</option><option value="waiting">WAITING</option>
+        <option value="alarm">ALARM</option><option value="safety">SAFETY INTERLOCK</option>
+        <option value="emergency">EMERGENCY</option>
+      </select></label>
+      <label>灯光模式 / D<select id="towerMode"><option value="steady">常亮</option><option value="flash">闪烁</option><option value="off">熄灭</option></select></label>
+      <label>速度<select id="simSpeed"><option value="1">1×</option><option value="4" selected>4×</option><option value="8">8×</option></select></label>
+      <label>温区 / D<select id="zoneCount"><option value="4" selected>4 区</option><option value="5">5 区</option><option value="6">6 区</option></select></label>
+    </div>
+    <div class="tower-preview"><span>教学灯态</span><i id="greenDot" class="light-dot green"></i><span>绿</span><i id="yellowDot" class="light-dot yellow"></i><span>黄</span><i id="redDot" class="light-dot red"></i><span>红</span><span id="towerText">OFF</span></div>
+    <div id="alarmBanner" class="alarm-banner" role="status" hidden></div>
+    <p class="demo-disclaimer">D：温度、时间、晶圆路径、温区数量、塔灯映射及按钮行为均为教学模拟，不是 TEL 原厂配方、报警代码、PLC 信号或操作规程。普通 STOP 与 EMO DEMO 不可混用；本页不能用于真实设备操作。</p>
+  </aside>
+
+  <section id="infoCard" class="info-card" aria-live="polite" hidden>
+    <button id="closeInfo" class="close-button" type="button" aria-label="关闭说明">×</button>
+    <p class="eyebrow">Component Guide</p>
+    <h2 id="partName"></h2>
+    <p id="partEnglish" class="english-name"></p>
+    <div class="info-section"><h3>所在位置</h3><p id="partLocation"></p></div>
+    <div class="info-section"><h3>核心功能 / 作用</h3><p id="partFunction"></p></div>
+    <div class="info-section"><h3>工作原理 / Working Principle</h3><p id="partPrinciple"></p></div>
+    <div class="info-section"><h3>工艺作用 / Process Role</h3><p id="partProcess"></p></div>
+    <div class="info-section"><h3>设备运维 / 点检关注</h3><ul id="partChecks"></ul></div>
+    <div id="partSafety" class="safety-note"></div>
+    <div class="confidence-box"><strong>信息确认程度 / Evidence Level</strong><p id="partConfidence"></p></div>
+  </section>
+
+  <nav class="mobile-toolbar" aria-label="手机面板控制">
+    <button id="mobileModel" type="button" aria-pressed="false">模型控制</button>
+    <button id="mobileProcess" type="button" aria-pressed="false">工艺监控</button>
+    <button id="mobileClose" type="button">收起面板</button>
+  </nav>
+
+  <div id="hotspots" aria-label="正面组件热点" hidden></div>
+  <div id="labels" aria-hidden="true"></div>
+
+  <div class="footer-hint">
+    <b>左键拖动</b> 旋转　<b>滚轮</b> 缩放　<b>右键拖动</b> 平移　<b>单击部件</b> 查看说明
+    <span class="wide-only">　｜　触屏：单指旋转、双指缩放 / 平移</span>
+  </div>
+
+  <div id="loading" role="status">
+    <div class="spinner"></div>
+    <p>正在加载 Three.js 与三维模型…</p>
+    <small>首次打开需要联网访问 jsDelivr CDN；无需任何外部图片或模型文件。</small>
+  </div>
+
+  <script>
+    window.addEventListener('error', function (event) {
+      const loading = document.getElementById('loading');
+      if (loading && !loading.classList.contains('done')) {
+        loading.querySelector('p').textContent = '模型加载失败，请检查网络或浏览器控制台。';
+        loading.querySelector('small').textContent = event.message || '请确认可以访问 cdn.jsdelivr.net，并使用支持 ES Modules 的现代浏览器。';
+      }
+    });
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    // 真实比例：宽 0.92 m、深 2.45 m、高 2.91 m；Y 轴向上，正面朝 +Z。
+    const W = 0.92;
+    const D = 2.45;
+    const H = 2.91;
+    const canvas = document.getElementById('scene');
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xeaf0f4);
+    scene.fog = new THREE.Fog(0xeaf0f4, 10, 24);
+
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.02, 60);
+    const defaultCameraPosition = new THREE.Vector3(4.25, 3.35, 4.75);
+    const defaultTarget = new THREE.Vector3(0, 1.43, 0);
+    camera.position.copy(defaultCameraPosition);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.copy(defaultTarget);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.075;
+    controls.minDistance = 1.15;
+    controls.maxDistance = 12;
+    controls.maxPolarAngle = Math.PI * 0.53;
+    controls.screenSpacePanning = true;
+    controls.autoRotateSpeed = 0.8;
+    controls.update();
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const roomEnvironment = new RoomEnvironment();
+    const environmentTarget = pmrem.fromScene(roomEnvironment, 0.04);
+    scene.environment = environmentTarget.texture;
+    roomEnvironment.dispose();
+    pmrem.dispose();
+
+    scene.add(new THREE.HemisphereLight(0xf5fbff, 0x83909a, 1.75));
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 3.2);
+    keyLight.position.set(3.8, 6.5, 4.8);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.left = -4;
+    keyLight.shadow.camera.right = 4;
+    keyLight.shadow.camera.top = 5;
+    keyLight.shadow.camera.bottom = -3;
+    keyLight.shadow.camera.near = 0.5;
+    keyLight.shadow.camera.far = 15;
+    keyLight.shadow.bias = -0.00012;
+    keyLight.shadow.normalBias = 0.018;
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xc9e7f5, 1.35);
+    fillLight.position.set(-4, 3.5, 1.5);
+    scene.add(fillLight);
+
+    const rearLight = new THREE.DirectionalLight(0xffffff, 1.0);
+    rearLight.position.set(0, 4, -5);
+    scene.add(rearLight);
+
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(30, 30),
+      new THREE.MeshStandardMaterial({ color: 0xdce5ea, roughness: 0.92, metalness: 0.04 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.014;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const grid = new THREE.GridHelper(14, 28, 0x8ca8b8, 0xb8c9d2);
+    grid.position.y = -0.009;
+    grid.material.transparent = true;
+    grid.material.opacity = 0.24;
+    scene.add(grid);
+
+    const materials = {
+      panel: new THREE.MeshStandardMaterial({ color: 0xe4eaee, metalness: 0.43, roughness: 0.34 }),
+      panelAlt: new THREE.MeshStandardMaterial({ color: 0xd3dde3, metalness: 0.4, roughness: 0.38 }),
+      edge: new THREE.MeshStandardMaterial({ color: 0x8798a3, metalness: 0.68, roughness: 0.28 }),
+      steel: new THREE.MeshStandardMaterial({ color: 0xaebcc4, metalness: 0.82, roughness: 0.23 }),
+      dark: new THREE.MeshStandardMaterial({ color: 0x1b2b35, metalness: 0.3, roughness: 0.34 }),
+      rubber: new THREE.MeshStandardMaterial({ color: 0x12191d, metalness: 0.05, roughness: 0.76 }),
+      blue: new THREE.MeshStandardMaterial({ color: 0x0086b3, metalness: 0.35, roughness: 0.29 }),
+      blueDark: new THREE.MeshStandardMaterial({ color: 0x24576d, metalness: 0.42, roughness: 0.3 }),
+      glass: new THREE.MeshPhysicalMaterial({
+        color: 0x183d4e, metalness: 0.08, roughness: 0.12,
+        transparent: true, opacity: 0.68, transmission: 0.15,
+        clearcoat: 1, clearcoatRoughness: 0.08, depthWrite: false,
+        side: THREE.DoubleSide
+      }),
+      quartz: new THREE.MeshPhysicalMaterial({
+        color: 0xb9e2eb, metalness: 0, roughness: 0.08,
+        transparent: true, opacity: 0.3, transmission: 0.55,
+        clearcoat: 1, depthWrite: false, side: THREE.DoubleSide
+      }),
+      heater: new THREE.MeshStandardMaterial({ color: 0x807b72, metalness: 0.75, roughness: 0.38, side: THREE.DoubleSide }),
+      heaterBand: new THREE.MeshStandardMaterial({ color: 0xa56c43, metalness: 0.72, roughness: 0.31 }),
+      silicon: new THREE.MeshStandardMaterial({ color: 0x354e62, metalness: 0.78, roughness: 0.22 }),
+      red: new THREE.MeshStandardMaterial({ color: 0xc82832, metalness: 0.12, roughness: 0.3 }),
+      yellow: new THREE.MeshStandardMaterial({ color: 0xe6b933, metalness: 0.15, roughness: 0.38 }),
+      green: new THREE.MeshStandardMaterial({ color: 0x39b77a, emissive: 0x1a8a55, emissiveIntensity: 0.8, roughness: 0.25 }),
+      amber: new THREE.MeshStandardMaterial({ color: 0xe2a33b, emissive: 0x8a5112, emissiveIntensity: 0.22, roughness: 0.3 }),
+      signalRed: new THREE.MeshStandardMaterial({ color: 0xa84244, roughness: 0.3 }),
+      water: new THREE.MeshStandardMaterial({ color: 0x347ba5, metalness: 0.45, roughness: 0.3 }),
+      gas: new THREE.MeshStandardMaterial({ color: 0xb9a45c, metalness: 0.58, roughness: 0.3 })
+    };
+
+    const modelRoot = new THREE.Group();
+    modelRoot.name = 'TELINDY_PLUS_300MM';
+    scene.add(modelRoot);
+
+    const modules = [];
+    const partObjects = {
+      overview: [modelRoot], efem: [], furnace: [], top: [], rear: [], base: []
+    };
+
+    function createModule(name, part, explodeOffset) {
+      const group = new THREE.Group();
+      group.name = name;
+      modelRoot.add(group);
+      modules.push({ group, origin: group.position.clone(), offset: new THREE.Vector3(...explodeOffset) });
+      partObjects[part].push(group);
+      return group;
+    }
+
+    function finishModule(group, part) {
+      group.traverse(object => {
+        if (object.isMesh) object.userData.part = part;
+      });
+    }
+
+    function addBox(parent, size, position, material, name = '') {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material);
+      mesh.position.set(...position);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.name = name;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    function addCylinder(parent, radius, length, position, material, axis = 'y', segments = 32, openEnded = false) {
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, segments, 1, openEnded), material);
+      mesh.position.set(...position);
+      if (axis === 'z') mesh.rotation.x = Math.PI / 2;
+      if (axis === 'x') mesh.rotation.z = Math.PI / 2;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    function addTorus(parent, radius, tube, position, material, axis = 'z') {
+      const mesh = new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 10, 48), material);
+      mesh.position.set(...position);
+      if (axis === 'y') mesh.rotation.x = Math.PI / 2;
+      if (axis === 'x') mesh.rotation.y = Math.PI / 2;
+      mesh.castShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    function addPipe(parent, points, radius = 0.018, material = materials.steel) {
+      const curve = new THREE.CatmullRomCurve3(points.map(point => new THREE.Vector3(...point)));
+      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, radius, 10, false), material);
+      mesh.castShadow = true;
+      parent.add(mesh);
+      return mesh;
+    }
+
+    // 所有文字均由 1024/2048 级 Canvas 即时绘制；没有外部图像贴图。
+    function makeCanvasTexture(width, height, draw) {
+      const textureCanvas = document.createElement('canvas');
+      textureCanvas.width = width;
+      textureCanvas.height = height;
+      const context = textureCanvas.getContext('2d');
+      draw(context, width, height);
+      const texture = new THREE.CanvasTexture(textureCanvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
+      texture.magFilter = THREE.LinearFilter;
+      texture.needsUpdate = true;
+      return texture;
+    }
+
+    function roundedRect(context, x, y, width, height, radius) {
+      const r = Math.min(radius, width / 2, height / 2);
+      context.beginPath();
+      context.moveTo(x + r, y);
+      context.arcTo(x + width, y, x + width, y + height, r);
+      context.arcTo(x + width, y + height, x, y + height, r);
+      context.arcTo(x, y + height, x, y, r);
+      context.arcTo(x, y, x + width, y, r);
+      context.closePath();
+    }
+
+    function fittedFont(context, text, maxWidth, startSize, weight = 700) {
+      let size = startSize;
+      do {
+        context.font = `${weight} ${size}px "Segoe UI", "Microsoft YaHei", Arial, sans-serif`;
+        size -= 2;
+      } while (context.measureText(text).width > maxWidth && size > 18);
+    }
+
+    function addPlate(parent, options) {
+      const {
+        text, subtext = '', width, height, position, rotation = [0, 0, 0],
+        background = '#edf2f4', color = '#17394a', accent = '#0084ae',
+        resolution = 1024, border = true
+      } = options;
+      const textureHeight = Math.max(192, Math.min(2048, Math.round(resolution * height / width)));
+      const texture = makeCanvasTexture(resolution, textureHeight, (context, cw, ch) => {
+        context.clearRect(0, 0, cw, ch);
+        roundedRect(context, 3, 3, cw - 6, ch - 6, ch * 0.08);
+        context.fillStyle = background;
+        context.fill();
+        if (border) {
+          context.lineWidth = Math.max(3, ch * 0.018);
+          context.strokeStyle = 'rgba(56, 79, 91, 0.38)';
+          context.stroke();
+        }
+        context.fillStyle = accent;
+        context.fillRect(ch * 0.09, ch * 0.14, ch * 0.055, ch * 0.72);
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.fillStyle = color;
+        fittedFont(context, text, cw * 0.82, ch * (subtext ? 0.39 : 0.48));
+        context.fillText(text, cw * 0.53, ch * (subtext ? 0.40 : 0.51));
+        if (subtext) {
+          fittedFont(context, subtext, cw * 0.8, ch * 0.19, 500);
+          context.fillStyle = '#57707e';
+          context.fillText(subtext, cw * 0.53, ch * 0.72);
+        }
+      });
+      const material = new THREE.MeshBasicMaterial({
+        map: texture, transparent: true, side: THREE.DoubleSide,
+        toneMapped: false, polygonOffset: true, polygonOffsetFactor: -2
+      });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
+      mesh.position.set(...position);
+      mesh.rotation.set(...rotation);
+      parent.add(mesh);
+      return mesh;
+    }
+
+    // 底座与调平支撑；正面保持参考图中的低矮轮廓。
+    const base = createModule('Base_and_Leveling_Feet', 'base', [0, 0, 0]);
+    addBox(base, [W + 0.015, 0.10, D - 0.03], [0, 0.10, 0], materials.dark, 'Heavy base frame');
+    addBox(base, [W + 0.025, 0.025, D - 0.015], [0, 0.155, 0], materials.steel, 'Base top plate');
+    addBox(base, [W - 0.09, 0.045, D - 0.12], [0, 0.045, 0], materials.edge, 'Lower frame');
+
+    for (const x of [-0.35, 0.35]) {
+      for (const z of [-0.99, 0.99]) {
+        addCylinder(base, 0.052, 0.025, [x, 0.018, z], materials.rubber, 'y', 32);
+        addCylinder(base, 0.023, 0.055, [x, 0.050, z], materials.steel, 'y', 24);
+        addCylinder(base, 0.038, 0.015, [x, 0.082, z], materials.edge, 'y', 24);
+      }
+    }
+
+    for (const x of [-0.32, 0.32]) {
+      addBox(base, [0.055, 0.025, 1.92], [x, 0.070, 0], materials.steel, 'Longitudinal support');
+    }
+
+    // 内部机架、立式工艺管、加热器与晶圆舟。
+    const furnace = createModule('Furnace_Core_and_Frame', 'furnace', [0, 0.22, 0]);
+    for (const x of [-0.385, 0.385]) {
+      for (const z of [-0.81, 0.70]) {
+        addBox(furnace, [0.045, 2.39, 0.045], [x, 1.50, z], materials.edge, 'Mid cabinet frame upright');
+      }
+    }
+    for (const y of [0.32, 2.69]) {
+      addBox(furnace, [0.80, 0.045, 1.58], [0, y, -0.055], materials.edge, 'Mid cabinet frame crossmember');
+    }
+
+    const coreZ = -0.29;
+    const heaterGeometry = new THREE.CylinderGeometry(0.335, 0.335, 1.96, 64, 1, true, Math.PI * 0.25, Math.PI * 1.5);
+    const heaterShell = new THREE.Mesh(heaterGeometry, materials.heater);
+    heaterShell.position.set(0, 1.58, coreZ);
+    heaterShell.castShadow = true;
+    heaterShell.receiveShadow = true;
+    furnace.add(heaterShell);
+
+    const heaterBands = [];
+    for (const y of [0.64, 1.03, 1.43, 1.83, 2.23, 2.52]) {
+      const band = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.348, 0.348, 0.038, 64, 1, true, Math.PI * 0.25, Math.PI * 1.5),
+        materials.heaterBand
+      );
+      band.position.set(0, y, coreZ);
+      band.castShadow = true;
+      furnace.add(band);
+      heaterBands.push(band);
+    }
+
+    const quartzFullGeometry = new THREE.CylinderGeometry(0.245, 0.245, 2.08, 64, 1, true);
+    const quartzSectionGeometry = new THREE.CylinderGeometry(0.245, 0.245, 2.08, 64, 1, true, Math.PI * 0.25, Math.PI * 1.5);
+    const quartzTube = new THREE.Mesh(quartzFullGeometry, materials.quartz);
+    quartzTube.position.set(0, 1.58, coreZ);
+    furnace.add(quartzTube);
+    addCylinder(furnace, 0.265, 0.045, [0, 0.525, coreZ], materials.steel, 'y', 48);
+    addCylinder(furnace, 0.265, 0.045, [0, 2.635, coreZ], materials.steel, 'y', 48);
+    addTorus(furnace, 0.245, 0.014, [0, 0.555, coreZ], materials.edge, 'y');
+    addTorus(furnace, 0.245, 0.014, [0, 2.605, coreZ], materials.edge, 'y');
+
+    // 内部教学组件：正常外观保持不变，SECTION VIEW 中显示附加细节。
+    const boatAssembly = new THREE.Group();
+    const quartzBoatGroup = new THREE.Group();
+    const waferGroup = new THREE.Group();
+    furnace.add(boatAssembly);
+    boatAssembly.add(quartzBoatGroup, waferGroup);
+    addCylinder(quartzBoatGroup, 0.20, 0.025, [0, 0.86, coreZ], materials.steel, 'y', 48);
+    addCylinder(quartzBoatGroup, 0.20, 0.025, [0, 1.98, coreZ], materials.steel, 'y', 48);
+    for (const angle of [0, Math.PI * 2 / 3, Math.PI * 4 / 3]) {
+      addCylinder(quartzBoatGroup, 0.009, 1.14, [Math.sin(angle) * 0.19, 1.42, coreZ + Math.cos(angle) * 0.19], materials.steel, 'y', 12);
+    }
+    const waferMeshes = [];
+    for (let i = 0; i < 20; i++) {
+      waferMeshes.push(addCylinder(waferGroup, 0.183, 0.007, [0, 0.93 + i * 0.049, coreZ], materials.silicon, 'y', 48));
+    }
+
+    const heaterZonesRoot = new THREE.Group();
+    heaterZonesRoot.visible = false;
+    furnace.add(heaterZonesRoot);
+    const zoneMeshes = [];
+    function buildHeaterZones(count) {
+      for (const mesh of zoneMeshes) {
+        heaterZonesRoot.remove(mesh);
+        mesh.geometry.dispose();
+        mesh.material.dispose();
+      }
+      zoneMeshes.length = 0;
+      const zoneHeight = 1.82 / count;
+      for (let i = 0; i < count; i++) {
+        const material = new THREE.MeshStandardMaterial({
+          color: 0x8d6f55, emissive: 0xff5722, emissiveIntensity: 0,
+          metalness: 0.5, roughness: 0.35, transparent: true, opacity: 0.38,
+          depthWrite: false, side: THREE.DoubleSide
+        });
+        const mesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.354, 0.354, zoneHeight * 0.91, 48, 1, true, Math.PI * 0.25, Math.PI * 1.5),
+          material
+        );
+        mesh.position.set(0, 0.67 + zoneHeight * (i + 0.5), coreZ);
+        mesh.name = `Demonstration heater zone ${i + 1}`;
+        mesh.userData.part = 'heaterZone';
+        mesh.userData.component = 'heaterZone';
+        heaterZonesRoot.add(mesh);
+        zoneMeshes.push(mesh);
+      }
+    }
+    buildHeaterZones(4);
+
+    const internalDetails = new THREE.Group();
+    internalDetails.visible = false;
+    furnace.add(internalDetails);
+    const thermocoupleGroup = new THREE.Group();
+    const elevatorGroup = new THREE.Group();
+    const gasDeliveryGroup = new THREE.Group();
+    const mfcGroup = new THREE.Group();
+    const vacuumGroup = new THREE.Group();
+    const pcwGroup = new THREE.Group();
+    const electricalGroup = new THREE.Group();
+    internalDetails.add(thermocoupleGroup, elevatorGroup, gasDeliveryGroup, mfcGroup, vacuumGroup, pcwGroup, electricalGroup);
+
+    for (const x of [-0.275, 0.275]) {
+      addCylinder(thermocoupleGroup, 0.007, 1.80, [x, 1.56, coreZ], materials.steel, 'y', 12);
+      for (const y of [0.79, 1.18, 1.58, 1.98, 2.37]) {
+        addCylinder(thermocoupleGroup, 0.014, 0.045, [x, y, coreZ], materials.heaterBand, 'y', 16);
+      }
+    }
+    addCylinder(elevatorGroup, 0.29, 0.045, [0, 0.32, coreZ], materials.dark, 'y', 40);
+    addCylinder(elevatorGroup, 0.035, 0.48, [0, 0.48, coreZ], materials.steel, 'y', 24);
+    const elevatorPlatform = addCylinder(elevatorGroup, 0.225, 0.035, [0, 0.43, coreZ], materials.edge, 'y', 40);
+    for (const x of [-0.16, 0.16]) {
+      addCylinder(elevatorGroup, 0.012, 0.42, [x, 0.52, coreZ], materials.steel, 'y', 12);
+    }
+
+    for (const x of [0.13, 0.23, 0.33]) {
+      addBox(mfcGroup, [0.072, 0.15, 0.20], [x, 0.48, 0.28], materials.edge, 'MFC demonstration body');
+      addCylinder(mfcGroup, 0.016, 0.11, [x, 0.48, 0.42], materials.gas, 'z', 16);
+    }
+    addBox(gasDeliveryGroup, [0.32, 0.045, 0.055], [0.22, 0.37, 0.38], materials.gas, 'Gas manifold demonstration');
+    addPipe(gasDeliveryGroup, [[0.22, 0.40, 0.36], [0.20, 0.58, 0.23], [0.13, 0.62, -0.08]], 0.014, materials.gas);
+    addCylinder(vacuumGroup, 0.105, 0.24, [-0.23, 0.39, -0.68], materials.edge, 'z', 32);
+    addCylinder(vacuumGroup, 0.055, 0.20, [-0.23, 0.55, -0.68], materials.steel, 'y', 24);
+    addPipe(vacuumGroup, [[-0.23, 0.58, -0.68], [-0.18, 0.63, -0.51], [-0.12, 0.55, -0.36]], 0.025, materials.steel);
+    addPipe(pcwGroup, [[0.33, 0.35, -0.72], [0.34, 1.20, -0.69], [0.34, 2.28, -0.55]], 0.015, materials.water);
+    addPipe(pcwGroup, [[0.27, 0.35, -0.74], [0.28, 1.20, -0.72], [0.28, 2.28, -0.58]], 0.015, materials.water);
+    addBox(electricalGroup, [0.20, 0.68, 0.32], [-0.27, 0.78, 0.43], materials.dark, 'Electrical control demonstration enclosure');
+    for (const y of [0.60, 0.78, 0.96]) {
+      addBox(electricalGroup, [0.15, 0.10, 0.018], [-0.27, y, 0.598], materials.edge, 'Electrical module demonstration');
+    }
+
+    addCylinder(furnace, 0.105, 0.16, [0, 2.70, coreZ], materials.steel, 'y', 40);
+    const exhaustPipe = addPipe(furnace, [[-0.29, 0.44, -0.82], [-0.29, 1.25, -0.82], [-0.25, 2.1, -0.65], [-0.18, 2.42, -0.42]], 0.019, materials.steel);
+    const coolingPipe = addPipe(furnace, [[0.29, 0.44, -0.86], [0.29, 1.15, -0.86], [0.26, 1.90, -0.67], [0.19, 2.28, -0.43]], 0.016, materials.water);
+    const gasPipe = addPipe(furnace, [[-0.18, 0.40, 0.42], [-0.18, 0.65, 0.42], [-0.14, 0.79, 0.10], [-0.10, 0.80, -0.12]], 0.018, materials.gas);
+    addPlate(furnace, {
+      text: 'PROCESS TUBE', subtext: 'MULTI-ZONE HEATER · CUTAWAY',
+      width: 0.32, height: 0.09, position: [0, 2.42, 0.052], resolution: 1024,
+      background: '#dce5e7'
+    });
+
+    // 两侧独立柜门；爆炸时向左右分离。
+    function buildSide(side) {
+      const sideGroup = createModule(side > 0 ? 'Right_Side_Cabinets' : 'Left_Side_Cabinets', 'furnace', [side * 0.9, 0.04, 0]);
+      const x = side * 0.441;
+      const outerX = side * 0.465;
+      const doors = [
+        { z: -0.47, depth: 0.79 },
+        { z: 0.36, depth: 0.79 }
+      ];
+
+      for (const door of doors) {
+        addBox(sideGroup, [0.038, 2.40, door.depth], [x, 1.41, door.z], materials.panel, 'Mid cabinet side access door');
+        addBox(sideGroup, [0.012, 2.34, 0.012], [outerX, 1.41, door.z - door.depth / 2 + 0.015], materials.edge);
+        addBox(sideGroup, [0.012, 2.34, 0.012], [outerX, 1.41, door.z + door.depth / 2 - 0.015], materials.edge);
+        addBox(sideGroup, [0.012, 0.012, door.depth - 0.035], [outerX, 0.225, door.z], materials.edge);
+        addBox(sideGroup, [0.012, 0.012, door.depth - 0.035], [outerX, 2.595, door.z], materials.edge);
+
+        // 下部通风百叶：独立几何，不使用模糊贴图。
+        addBox(sideGroup, [0.015, 0.28, door.depth * 0.72], [side * 0.466, 0.60, door.z], materials.dark);
+        for (let i = 0; i < 10; i++) {
+          addBox(sideGroup, [0.022, 0.012, door.depth * 0.69], [side * 0.478, 0.48 + i * 0.026, door.z], materials.panelAlt);
+        }
+
+        const handleZ = door.z + door.depth * 0.29;
+        addBox(sideGroup, [0.052, 0.29, 0.036], [side * 0.49, 1.48, handleZ], materials.dark, 'Door handle');
+        addBox(sideGroup, [0.064, 0.036, 0.052], [side * 0.486, 1.35, handleZ], materials.edge);
+        addBox(sideGroup, [0.064, 0.036, 0.052], [side * 0.486, 1.61, handleZ], materials.edge);
+        addCylinder(sideGroup, 0.022, 0.023, [side * 0.484, 1.70, handleZ], materials.steel, 'x', 24);
+      }
+
+      // 中段顶部侧向散热格栅，不延伸到低矮的前后副柜。
+      addBox(sideGroup, [0.032, 0.16, 1.60], [x, 2.70, -0.055], materials.panelAlt);
+      for (let i = 0; i < 15; i++) {
+        addBox(sideGroup, [0.043, 0.105, 0.018], [side * 0.464, 2.70, -0.815 + i * 0.108], materials.edge);
+      }
+
+      // 中段前上方 TELINDY PLUS 高清铭牌。
+      addPlate(sideGroup, {
+        text: 'TELINDY PLUS', subtext: 'TOKYO ELECTRON',
+        width: 0.36, height: 0.095,
+        position: [side * 0.486, 2.47, 0.36],
+        rotation: [0, side * Math.PI / 2, 0], resolution: 2048
+      });
+      addPlate(sideGroup, {
+        text: side > 0 ? 'PROCESS SIDE' : 'SERVICE SIDE', subtext: '12-INCH BATCH SYSTEM',
+        width: 0.34, height: 0.08,
+        position: [side * 0.486, 2.46, -0.47],
+        rotation: [0, side * Math.PI / 2, 0], resolution: 1024
+      });
+      finishModule(sideGroup, 'furnace');
+      return sideGroup;
+    }
+
+    const leftSide = buildSide(-1);
+    const rightSide = buildSide(1);
+
+    // 前端 EFEM：严格按正面参考图分段，采用内凹空载装载腔，不外置 FOUP。
+    const efem = createModule('Front_EFEM_and_Load_Port', 'efem', [0, 0.02, 0.88]);
+    const controlGrey = new THREE.MeshStandardMaterial({ color: 0x8795a3, metalness: 0.38, roughness: 0.4 });
+    const purple = new THREE.MeshStandardMaterial({ color: 0x777397, metalness: 0.28, roughness: 0.38 });
+    const recess = new THREE.MeshStandardMaterial({ color: 0x424b53, metalness: 0.3, roughness: 0.5 });
+    const screenOff = new THREE.MeshPhysicalMaterial({ color: 0xe5ecef, metalness: 0.12, roughness: 0.25, clearcoat: 0.65 });
+
+    // 前段仅高 2.45 m；其上方可见的高门板和顶箱属于后方中段主柜。
+    // 2 × 5 斜百叶小窗，窗框和斜叶片均为独立几何。
+    addBox(efem, [0.88, 0.32, 0.13], [0, 2.24, 1.065], materials.panel, 'Front louver panel');
+    const louverStartX = -0.245;
+    for (let row = 0; row < 2; row++) {
+      for (let column = 0; column < 5; column++) {
+        const x = louverStartX + column * 0.124;
+        const y = 2.315 - row * 0.125;
+        addBox(efem, [0.101, 0.101, 0.018], [x, y, 1.139], materials.edge, 'Small louver recess');
+        addBox(efem, [0.083, 0.083, 0.019], [x, y, 1.151], materials.dark, 'Small louver opening');
+        const blade = addBox(efem, [0.096, 0.018, 0.024], [x, y, 1.166], materials.panelAlt, 'Diagonal louver blade');
+        blade.rotation.z = -0.64;
+        addBox(efem, [0.105, 0.008, 0.021], [x, y + 0.051, 1.157], materials.panelAlt);
+        addBox(efem, [0.008, 0.105, 0.021], [x - 0.051, y, 1.157], materials.panelAlt);
+      }
+    }
+
+    // 百叶窗下方门板与两个浅凹槽拉手。
+    addBox(efem, [0.88, 0.40, 0.13], [0, 1.88, 1.065], materials.panel, 'Middle front access door');
+    for (const x of [-0.29, 0.29]) {
+      addBox(efem, [0.115, 0.035, 0.016], [x, 1.99, 1.139], materials.edge, 'Recessed pull shadow');
+      addBox(efem, [0.102, 0.022, 0.022], [x, 1.998, 1.151], materials.panelAlt, 'Recessed pull lip');
+    }
+
+    // 左侧竖向 TELINDY 标识，使用高清 Canvas 绘制而非参考图贴片。
+    const frontBrandTexture = makeCanvasTexture(512, 2048, (context, cw, ch) => {
+      context.fillStyle = '#dbe2e7';
+      context.fillRect(0, 0, cw, ch);
+      context.save();
+      context.translate(cw * 0.51, ch * 0.54);
+      context.rotate(-Math.PI / 2);
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+      context.font = '700 230px Arial, sans-serif';
+      context.fillStyle = '#34414a';
+      context.fillText('TELINDY', 0, 0);
+      context.restore();
+      context.save();
+      context.translate(cw * 0.5, ch * 0.20);
+      context.rotate(Math.PI / 4);
+      context.fillStyle = '#d68c37';
+      context.fillRect(-75, -75, 150, 150);
+      context.restore();
+      context.fillStyle = '#82909a';
+      context.font = '600 80px Arial, sans-serif';
+      context.textAlign = 'center';
+      context.fillText('TEL', cw / 2, ch * 0.09);
+    });
+    const frontBrand = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.09, 0.69),
+      new THREE.MeshBasicMaterial({ map: frontBrandTexture, toneMapped: false })
+    );
+    frontBrand.position.set(-0.385, 2.075, 1.171);
+    efem.add(frontBrand);
+
+    // 灰蓝色控制带：左、右两块浅色方窗，中间和右侧各两个小黑按钮。
+    addBox(efem, [0.88, 0.38, 0.14], [0, 1.49, 1.065], controlGrey, 'Front control band');
+    addBox(efem, [0.225, 0.225, 0.025], [-0.265, 1.50, 1.148], materials.edge, 'Left square window frame');
+    addBox(efem, [0.186, 0.186, 0.020], [-0.265, 1.50, 1.17], screenOff, 'Left square window');
+    addBox(efem, [0.205, 0.215, 0.021], [0.145, 1.50, 1.151], materials.panelAlt, 'Right square window frame');
+    addBox(efem, [0.184, 0.194, 0.020], [0.145, 1.50, 1.171], screenOff, 'Right square window');
+    for (const x of [-0.065, 0.345]) {
+      for (const y of [1.535, 1.445]) {
+        addBox(efem, [0.060, 0.044, 0.027], [x, y, 1.161], materials.dark, 'Small square control button');
+        addBox(efem, [0.038, 0.006, 0.029], [x, y + 0.008, 1.177], materials.edge);
+      }
+    }
+
+    // 开放式内凹装载腔：背板、侧壁、顶部、底部和机械导轨清晰可见。
+    addBox(efem, [0.76, 0.41, 0.028], [0, 1.075, 0.795], recess, 'Load chamber back wall');
+    addBox(efem, [0.43, 0.30, 0.022], [0, 1.075, 0.817], materials.panelAlt, 'Load chamber inner door');
+    addBox(efem, [0.39, 0.009, 0.012], [0, 1.19, 0.834], materials.edge);
+    addBox(efem, [0.10, 0.018, 0.022], [0, 0.95, 0.837], materials.edge, 'Inner door latch');
+    for (const x of [-0.405, 0.405]) {
+      addBox(efem, [0.07, 0.44, 0.39], [x, 1.08, 0.985], materials.panel, 'Load chamber side jamb');
+      addBox(efem, [0.018, 0.38, 0.30], [x * 0.93, 1.075, 0.965], materials.edge, 'Load chamber inner side');
+    }
+    addBox(efem, [0.76, 0.025, 0.35], [0, 1.287, 0.97], recess, 'Load chamber ceiling');
+    addBox(efem, [0.76, 0.035, 0.37], [0, 0.872, 0.98], materials.dark, 'Load chamber floor');
+    addBox(efem, [0.88, 0.035, 0.14], [0, 1.302, 1.065], controlGrey, 'Load chamber upper lip');
+    for (const x of [-0.235, 0.235]) {
+      addBox(efem, [0.038, 0.028, 0.33], [x, 0.905, 0.99], materials.steel, 'Load Port guide rail');
+      addBox(efem, [0.090, 0.035, 0.07], [x, 0.923, 1.12], materials.dark, 'Load Port front sensor');
+    }
+    for (const x of [-0.12, 0, 0.12]) {
+      addBox(efem, [0.075, 0.024, 0.23], [x, 0.908, 0.99], materials.edge, 'Load Port cross slide');
+    }
+
+    // 装载腔下方黑色机构条与紫色细带；EMO 位于右上角。
+    addBox(efem, [0.88, 0.10, 0.14], [0, 0.81, 1.065], materials.dark, 'Load Port mechanism strip');
+    addBox(efem, [0.88, 0.15, 0.14], [0, 0.685, 1.065], purple, 'Lavender front identification band');
+    for (const x of [-0.365, -0.305]) {
+      addBox(efem, [0.034, 0.045, 0.025], [x, 0.81, 1.15], x < -0.34 ? materials.rubber : materials.panelAlt, 'Load Port sensor or switch');
+    }
+    addBox(efem, [0.070, 0.070, 0.025], [0.357, 0.81, 1.15], materials.yellow, 'EMO yellow backing');
+    addCylinder(efem, 0.027, 0.044, [0.357, 0.81, 1.184], materials.red, 'z', 32);
+    addPlate(efem, {
+      text: 'TELINDY PLUS', width: 0.27, height: 0.052,
+      position: [-0.235, 0.695, 1.141], resolution: 2048,
+      background: '#20262c', color: '#f2f4f5', accent: '#20262c', border: false
+    });
+    addPlate(efem, {
+      text: 'EMO', width: 0.067, height: 0.026, position: [0.357, 0.746, 1.141],
+      resolution: 1024, background: '#d8d2df', color: '#562a2d', accent: '#d8d2df', border: false
+    });
+
+    // 下部为平整浅灰门板，仅保留小锁扣与角部接缝。
+    addBox(efem, [0.84, 0.47, 0.29], [0, 0.375, 0.985], materials.panel, 'Plain lower front panel');
+    addBox(efem, [0.80, 0.009, 0.015], [0, 0.607, 1.136], materials.edge, 'Lower panel top seam');
+    for (const x of [-0.36, 0.36]) {
+      addBox(efem, [0.032, 0.055, 0.022], [x, 0.578, 1.145], materials.edge, 'Lower panel latch');
+      addCylinder(efem, 0.009, 0.024, [x, 0.578, 1.161], materials.dark, 'z', 16);
+    }
+
+    // 前段独立低柜：纵深 0.47 m、高 2.45 m，两侧黑色竖向观察窗。
+    for (const side of [-1, 1]) {
+      addBox(efem, [0.038, 2.30, 0.47], [side * 0.441, 1.30, 0.99], materials.panel, 'EFEM side enclosure');
+      addBox(efem, [0.032, 0.40, 0.135], [side * 0.470, 1.25, 1.015], materials.dark, 'Vertical observation window housing');
+      addBox(efem, [0.036, 0.32, 0.096], [side * 0.488, 1.25, 1.015], materials.glass, 'Vertical observation window glass');
+      for (const y of [1.045, 1.455]) {
+        addCylinder(efem, 0.067, 0.032, [side * 0.470, y, 1.015], materials.dark, 'x', 32);
+      }
+      for (const y of [1.05, 1.45]) {
+        addCylinder(efem, 0.048, 0.036, [side * 0.488, y, 1.015], materials.glass, 'x', 32);
+      }
+      addBox(efem, [0.012, 0.32, 0.013], [side * 0.510, 1.27, 0.993], materials.edge, 'Window reflection edge');
+      addBox(efem, [0.09, 0.23, 0.14], [side * 0.492, 1.93, 1.14], materials.panelAlt, 'Front side service fitting');
+    }
+    addBox(efem, [0.88, 0.05, 0.47], [0, 2.425, 0.99], materials.panel, 'EFEM lower roof');
+    finishModule(efem, 'efem');
+
+    // EFEM 内部的传输机械臂示意；前端拉开后可见。
+    const transfer = createModule('Internal_Transfer_Robot', 'efem', [0, 0.12, 0.32]);
+    addBox(transfer, [0.62, 0.055, 0.46], [0, 0.61, 0.51], materials.edge, 'Transfer deck');
+    addCylinder(transfer, 0.095, 0.38, [0, 0.82, 0.53], materials.steel, 'y', 32);
+    addCylinder(transfer, 0.115, 0.045, [0, 1.025, 0.53], materials.dark, 'y', 32);
+    const armA = addBox(transfer, [0.075, 0.035, 0.33], [0, 1.055, 0.39], materials.steel, 'Robot arm A');
+    armA.rotation.y = -0.30;
+    const armB = addBox(transfer, [0.065, 0.028, 0.29], [0.07, 1.065, 0.14], materials.steel, 'Robot arm B');
+    armB.rotation.y = 0.42;
+    addCylinder(transfer, 0.04, 0.04, [0.05, 1.065, 0.25], materials.dark, 'y', 24);
+    addCylinder(transfer, 0.15, 0.006, [0.115, 1.09, 0.015], materials.silicon, 'y', 64);
+    addPlate(transfer, {
+      text: 'WAFER TRANSFER', width: 0.28, height: 0.055,
+      position: [0, 0.64, 0.747], resolution: 1024, border: false
+    });
+    finishModule(transfer, 'efem');
+    const transferWafer = addCylinder(modelRoot, 0.15, 0.006, [0, 1.12, 1.06], materials.silicon.clone(), 'y', 64);
+    transferWafer.name = 'Animated demonstration transfer wafer';
+    transferWafer.visible = false;
+
+    // 中段独立顶箱：纵深 1.62 m，仅覆盖最高主柜，不贯通前后低柜。
+    const top = createModule('Mid_Cabinet_Top_FFU_and_Exhaust', 'top', [0, 0.68, 0]);
+    addBox(top, [W, 0.10, 1.62], [0, 2.79, -0.055], materials.panel, 'Mid cabinet top cover');
+    addBox(top, [0.82, 0.32, 0.30], [0, 2.59, 0.60], materials.panel, 'Mid cabinet upper front service door');
+    addBox(top, [0.79, 0.009, 0.012], [0, 2.435, 0.756], materials.edge, 'Upper door lower seam');
+    for (const x of [-0.36, 0.36]) {
+      addBox(top, [0.035, 0.065, 0.018], [x, 2.485, 0.760], materials.edge, 'Upper door latch');
+      addCylinder(top, 0.010, 0.021, [x, 2.485, 0.775], materials.dark, 'z', 16);
+    }
+    addBox(top, [0.82, 0.14, 0.15], [0, 2.80, 0.680], materials.panel, 'Mid cabinet upper front fascia');
+    addBox(top, [0.79, 0.009, 0.012], [0, 2.734, 0.761], materials.edge, 'Upper fascia seam');
+    addBox(top, [0.82, 0.32, 0.08], [0, 2.59, -0.815], materials.panel, 'Mid cabinet upper rear fascia');
+
+    addBox(top, [0.74, 0.022, 0.84], [0, 2.852, -0.43], materials.dark, 'FFU filter face');
+    for (const x of [-0.19, 0.19]) {
+      addCylinder(top, 0.175, 0.018, [x, 2.868, -0.45], materials.dark, 'y', 48);
+      addTorus(top, 0.176, 0.009, [x, 2.880, -0.45], materials.steel, 'y');
+      for (let i = 0; i < 6; i++) {
+        const spoke = addBox(top, [0.34, 0.009, 0.009], [x, 2.883, -0.45], materials.edge, 'Fan guard');
+        spoke.rotation.y = i * Math.PI / 6;
+      }
+    }
+    for (let i = 0; i < 11; i++) {
+      addBox(top, [0.72, 0.011, 0.012], [0, 2.892, -0.80 + i * 0.073], materials.panelAlt, 'FFU grille');
+    }
+
+    addBox(top, [0.73, 0.022, 0.59], [0, 2.852, 0.40], materials.dark, 'Top exhaust grille recess');
+    for (let i = 0; i < 12; i++) {
+      addBox(top, [0.69, 0.017, 0.018], [0, 2.871, 0.135 + i * 0.048], materials.panelAlt, 'Exhaust louver');
+    }
+
+    // 顶部三色塔灯位于中段，最高点约 2.91 m。
+    addCylinder(top, 0.025, 0.025, [0.29, 2.853, 0.63], materials.dark, 'y', 24);
+    addCylinder(top, 0.009, 0.035, [0.29, 2.875, 0.63], materials.steel, 'y', 16);
+    const towerLightMeshes = {};
+    const towerLightMaterials = {};
+    for (const [color, y, source] of [
+      ['green', 2.898, materials.green],
+      ['yellow', 2.885, materials.amber],
+      ['red', 2.872, materials.signalRed]
+    ]) {
+      const material = source.clone();
+      material.emissive = new THREE.Color(color === 'green' ? 0x20d77e : color === 'yellow' ? 0xe5a72d : 0xe33b43);
+      material.emissiveIntensity = 0;
+      towerLightMaterials[color] = material;
+      towerLightMeshes[color] = addCylinder(top, 0.023, 0.012, [0.29, y, 0.63], material, 'y', 24);
+    }
+    finishModule(top, 'top');
+
+    // 后段独立低柜：纵深 0.36 m；Y 向 0.94 调整后总高约 2.54 m。
+    const rear = createModule('Rear_Facilities_Cabinet', 'rear', [0, 0.03, -0.88]);
+    for (const side of [-1, 1]) {
+      addBox(rear, [0.038, 2.54, 0.36], [side * 0.441, 1.43, -1.045], materials.panelAlt, 'Rear cabinet side enclosure');
+      addBox(rear, [0.026, 2.52, 0.045], [side * 0.463, 1.43, -1.195], materials.blue, 'Rear blue vertical brand strip');
+      addPlate(rear, {
+        text: 'TEL', width: 0.25, height: 0.16,
+        position: [side * 0.483, 2.16, -1.045], rotation: [0, side * Math.PI / 2, 0],
+        resolution: 1024, background: '#e4ebef', color: '#0088b2', accent: '#e4ebef', border: false
+      });
+    }
+    addBox(rear, [W, 0.05, 0.36], [0, 2.675, -1.045], materials.panelAlt, 'Rear cabinet lower roof');
+    addBox(rear, [0.84, 2.54, 0.035], [0, 1.43, -0.8825], materials.panelAlt, 'Rear cabinet front bulkhead');
+    addBox(rear, [0.84, 0.05, 0.36], [0, 0.185, -1.045], materials.edge, 'Rear cabinet bottom frame');
+    // 背面严格按参考图布置：圆形组件只表现可见法兰与封闭盖，不推定其为风扇。
+    const rearBack = new THREE.Group();
+    rearBack.name = 'Reference matched rear service panels';
+    rearBack.scale.y = 1 / 0.94;
+    rear.add(rearBack);
+
+    const rearPaint = new THREE.MeshStandardMaterial({ color: 0xe3e7e7, metalness: 0.34, roughness: 0.46 });
+    const rearInset = new THREE.MeshStandardMaterial({ color: 0xe9eceb, metalness: 0.28, roughness: 0.50 });
+    const rearBorder = new THREE.MeshStandardMaterial({ color: 0x9aa3a6, metalness: 0.60, roughness: 0.38 });
+    const rearSeam = new THREE.MeshStandardMaterial({ color: 0x778287, metalness: 0.50, roughness: 0.42 });
+    const rearCap = new THREE.MeshStandardMaterial({ color: 0x9da8ab, metalness: 0.76, roughness: 0.31 });
+
+    addBox(rearBack, [0.84, 2.314, 0.028], [0, 1.297, -1.232], rearPaint, 'Rear service backing sheet below raised cover');
+    for (const y of [0.150, 0.786, 1.204, 1.594, 2.024, 2.454]) {
+      addBox(rearBack, [0.81, 0.006, 0.006], [0, y, -1.250], rearSeam, 'Rear horizontal panel seam');
+    }
+
+    function rearScrew(x, y, z = -1.270, radius = 0.008) {
+      addCylinder(rearBack, radius, 0.010, [x, y, z], materials.steel, 'z', 16);
+      addBox(rearBack, [radius * 1.25, 0.0018, 0.002], [x, y, z - 0.006], materials.dark, 'Rear screw slot');
+    }
+
+    function rearPanel(name, x, y, width, height) {
+      addBox(rearBack, [width + 0.010, height + 0.010, 0.010], [x, y, -1.251], rearBorder, `${name} border`);
+      addBox(rearBack, [width, height, 0.012], [x, y, -1.258], rearInset, name);
+      for (const sx of [-1, 1]) {
+        for (const sy of [-1, 1]) {
+          rearScrew(x + sx * (width / 2 - 0.022), y + sy * (height / 2 - 0.022));
+        }
+      }
+    }
+
+    function rearLabel(text, x, y, width, height, options = {}) {
+      const { color = '#182126', weight = 700, z = -1.267 } = options;
+      const resolution = 512;
+      const textureHeight = Math.max(128, Math.round(resolution * height / width));
+      const texture = makeCanvasTexture(resolution, textureHeight, (context, cw, ch) => {
+        context.clearRect(0, 0, cw, ch);
+        context.fillStyle = color;
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        fittedFont(context, text, cw * 0.94, ch * 0.70, weight);
+        context.fillText(text, cw / 2, ch / 2);
+      });
+      const material = new THREE.MeshBasicMaterial({
+        map: texture, transparent: true, side: THREE.DoubleSide, toneMapped: false,
+        depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2
+      });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
+      mesh.position.set(x, y, z);
+      mesh.rotation.y = Math.PI;
+      rearBack.add(mesh);
+      return mesh;
+    }
+
+    function rearConnector(x, y, radius = 0.032, hex = false) {
+      addCylinder(rearBack, radius * 1.18, 0.018, [x, y, -1.273], materials.steel, 'z', hex ? 6 : 32);
+      addTorus(rearBack, radius * 0.80, radius * 0.15, [x, y, -1.287], rearBorder, 'z');
+      addCylinder(rearBack, radius * 0.56, 0.018, [x, y, -1.288], materials.dark, 'z', 24);
+      addCylinder(rearBack, radius * 0.25, 0.020, [x, y, -1.298], rearCap, 'z', 20);
+    }
+
+    function rearWarning(x, y, size, kind = 'exclamation') {
+      const texture = makeCanvasTexture(256, 256, context => {
+        context.clearRect(0, 0, 256, 256);
+        context.beginPath();
+        context.moveTo(128, 18);
+        context.lineTo(22, 224);
+        context.lineTo(234, 224);
+        context.closePath();
+        context.fillStyle = '#f2d343';
+        context.fill();
+        context.lineWidth = 13;
+        context.lineJoin = 'round';
+        context.strokeStyle = '#171b1d';
+        context.stroke();
+        context.fillStyle = '#171b1d';
+        if (kind === 'electric') {
+          context.beginPath();
+          context.moveTo(139, 66);
+          context.lineTo(93, 139);
+          context.lineTo(126, 139);
+          context.lineTo(105, 192);
+          context.lineTo(169, 115);
+          context.lineTo(135, 115);
+          context.closePath();
+          context.fill();
+        } else {
+          context.fillRect(119, 76, 18, 75);
+          context.beginPath();
+          context.arc(128, 178, 13, 0, Math.PI * 2);
+          context.fill();
+        }
+      });
+      const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, side: THREE.DoubleSide, toneMapped: false, depthWrite: false });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size, size), material);
+      mesh.position.set(x, y, -1.269);
+      mesh.rotation.y = Math.PI;
+      rearBack.add(mesh);
+    }
+
+    function rearCautionLabel(x, y, width, height, title, lines) {
+      const texture = makeCanvasTexture(512, 512, (context, cw, ch) => {
+        context.fillStyle = '#f0d245';
+        context.fillRect(0, 0, cw, ch * 0.25);
+        context.fillStyle = '#171c1f';
+        context.fillRect(0, ch * 0.25, cw, ch * 0.75);
+        context.strokeStyle = '#b6bfc1';
+        context.lineWidth = 8;
+        context.strokeRect(4, 4, cw - 8, ch - 8);
+        context.textAlign = 'center';
+        context.textBaseline = 'middle';
+        context.fillStyle = '#171c1f';
+        fittedFont(context, title, cw * 0.88, ch * 0.16, 800);
+        context.fillText(title, cw / 2, ch * 0.13);
+        context.textAlign = 'left';
+        context.fillStyle = '#edf1ef';
+        lines.forEach((line, index) => {
+          fittedFont(context, line, cw * 0.56, ch * 0.105, 600);
+          context.fillText(line, cw * 0.08, ch * (0.40 + index * 0.16));
+        });
+        context.fillStyle = '#e7eae7';
+        context.fillRect(cw * 0.69, ch * 0.37, cw * 0.22, ch * 0.48);
+        context.fillStyle = '#424b4e';
+        for (let i = 0; i < 4; i++) context.fillRect(cw * 0.72, ch * (0.43 + i * 0.09), cw * 0.16, ch * 0.018);
+      });
+      const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, side: THREE.DoubleSide, toneMapped: false, depthWrite: false });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), material);
+      mesh.position.set(x, y, -1.269);
+      mesh.rotation.y = Math.PI;
+      rearBack.add(mesh);
+    }
+
+    // 顶部凸起的空白盖板与锁扣按用户要求删除，保留下方厂务面板。
+
+    // 上部圆形金属组件：按照片只建法兰、封闭圆盖和紧固件，不添加扇叶。
+    addBox(rearBack, [0.245, 0.245, 0.018], [0, 2.248, -1.269], rearBorder, 'Upper circular component square flange');
+    addBox(rearBack, [0.225, 0.225, 0.012], [0, 2.248, -1.280], rearInset, 'Upper circular component flange face');
+    for (const sx of [-1, 1]) {
+      for (const sy of [-1, 1]) rearScrew(sx * 0.094, 2.248 + sy * 0.094, -1.291, 0.007);
+    }
+    addCylinder(rearBack, 0.105, 0.026, [0, 2.248, -1.291], rearCap, 'z', 64);
+    addTorus(rearBack, 0.094, 0.010, [0, 2.248, -1.307], materials.steel, 'z');
+    addCylinder(rearBack, 0.080, 0.016, [0, 2.248, -1.307], materials.panelAlt, 'z', 64);
+    const upperClosureFace = addCylinder(rearBack, 0.068, 0.010, [0, 2.248, -1.317], rearInset, 'z', 64);
+    upperClosureFace.receiveShadow = false;
+    addCylinder(rearBack, 0.025, 0.010, [0.282, 2.280, -1.272], materials.panelAlt, 'z', 32);
+    addTorus(rearBack, 0.020, 0.003, [0.282, 2.280, -1.280], rearBorder, 'z');
+    rearWarning(-0.275, 2.282, 0.100);
+    rearCautionLabel(-0.275, 2.142, 0.130, 0.112, 'CAUTION', ['READ MANUAL', 'BEFORE SERVICE', 'KEEP COVER', 'CLOSED']);
+
+    // GAS BOX：四个等距金属接头及上下小字。
+    rearPanel('GAS BOX access panel', 0, 1.808, 0.720, 0.400);
+    rearLabel('GAS BOX', 0.245, 1.958, 0.220, 0.050);
+    addBox(rearBack, [0.620, 0.004, 0.003], [0, 1.914, -1.267], rearBorder, 'GAS BOX title rule');
+    const rearGases = [
+      { x: 0.240, label: 'N₂' }, { x: 0.080, label: 'O₂' },
+      { x: -0.080, label: 'Ar' }, { x: -0.240, label: 'H₂' }
+    ];
+    for (const gas of rearGases) {
+      rearLabel(gas.label, gas.x, 1.854, 0.090, 0.034);
+      rearConnector(gas.x, 1.782, 0.032);
+      rearLabel(gas.label, gas.x, 1.708, 0.090, 0.034);
+    }
+
+    // PCW：两组大接口与右侧 DRAIN。
+    rearPanel('PCW access panel', 0, 1.402, 0.720, 0.360);
+    rearLabel('PCW', 0.275, 1.526, 0.160, 0.045);
+    for (const port of [{ x: 0.230, label: 'IN' }, { x: 0.090, label: 'OUT' }]) {
+      rearLabel(port.label, port.x, 1.454, 0.100, 0.032, { weight: 500 });
+      rearConnector(port.x, 1.378, 0.036, true);
+      rearLabel(port.label, port.x, 1.306, 0.100, 0.032);
+    }
+    rearConnector(-0.180, 1.366, 0.026);
+    rearLabel('DRAIN', -0.282, 1.366, 0.125, 0.036);
+
+    // EXHAUST：深色圆形开口、金属法兰、紧固件与左下警示。
+    rearPanel('EXHAUST access panel', 0, 0.998, 0.720, 0.390);
+    rearLabel('EXHAUST', 0.245, 1.142, 0.210, 0.045);
+    addCylinder(rearBack, 0.105, 0.030, [0, 0.982, -1.279], rearBorder, 'z', 64);
+    addCylinder(rearBack, 0.087, 0.035, [0, 0.982, -1.294], rearCap, 'z', 64);
+    addCylinder(rearBack, 0.071, 0.038, [0, 0.982, -1.302], materials.dark, 'z', 64);
+    addTorus(rearBack, 0.087, 0.008, [0, 0.982, -1.314], materials.steel, 'z');
+    for (const angle of [Math.PI * 0.25, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75]) {
+      rearScrew(Math.cos(angle) * 0.102, 0.982 + Math.sin(angle) * 0.102, -1.304, 0.006);
+    }
+    rearWarning(0.290, 0.866, 0.060);
+    addBox(rearBack, [0.115, 0.012, 0.003], [0.205, 0.876, -1.269], materials.yellow, 'Exhaust caution stripe');
+    rearLabel('CAUTION', 0.205, 0.848, 0.130, 0.026, { weight: 500 });
+
+    // MAIN POWER：内嵌检修盖板、黑色断路器、锁孔及高压警示。
+    rearPanel('MAIN POWER access panel', 0, 0.438, 0.660, 0.610);
+    rearLabel('MAIN POWER', 0, 0.695, 0.260, 0.048);
+    addBox(rearBack, [0.170, 0.275, 0.052], [0, 0.442, -1.292], materials.rubber, 'Main power black switch housing');
+    addBox(rearBack, [0.130, 0.215, 0.020], [0, 0.454, -1.325], materials.dark, 'Main power switch recess');
+    addBox(rearBack, [0.096, 0.145, 0.014], [0, 0.474, -1.340], rearBorder, 'Main power internal mounting plate');
+    for (const x of [-0.030, 0, 0.030]) {
+      addBox(rearBack, [0.014, 0.060, 0.012], [x, 0.504, -1.351], materials.steel, 'Main power visible contact');
+    }
+    addBox(rearBack, [0.062, 0.092, 0.032], [0, 0.423, -1.353], materials.rubber, 'Main power breaker toggle');
+    addBox(rearBack, [0.043, 0.015, 0.010], [0, 0.438, -1.375], materials.edge, 'Main power toggle grip');
+    addCylinder(rearBack, 0.019, 0.025, [0, 0.260, -1.291], materials.dark, 'z', 24);
+    addCylinder(rearBack, 0.010, 0.029, [0, 0.260, -1.307], materials.steel, 'z', 20);
+    rearWarning(-0.232, 0.445, 0.118, 'electric');
+    rearCautionLabel(-0.232, 0.315, 0.140, 0.118, 'WARNING', ['HIGH VOLTAGE', 'DISCONNECT', 'BEFORE SERVICE', 'LOCKOUT']);
+
+    // 底部窄封板与照片中的两个深色支脚。
+    addBox(rearBack, [0.82, 0.070, 0.022], [0, 0.112, -1.249], rearPaint, 'Rear lower closing strip');
+    for (const x of [-0.320, 0.320]) {
+      addBox(rearBack, [0.120, 0.048, 0.050], [x, 0.048, -1.253], materials.rubber, 'Rear leveling foot shadow');
+    }
+    rear.scale.y = 0.94;
+    finishModule(rear, 'rear');
+
+    finishModule(base, 'base');
+    finishModule(furnace, 'furnace');
+
+    // 部件说明：从设备工程师视角概述功能与点检，不替代实际 SOP。
+    const partData = {
+      overview: {
+        name: '12 英寸立式炉管机台',
+        english: 'Tokyo Electron TELINDY / TELINDY Plus — 300 mm Vertical Furnace',
+        location: '整机沿纵深分为三个底部对齐的独立柜体：前段 EFEM 低柜（0.47 m / 高 2.45 m）、中段立式炉主柜（1.62 m / 高 2.91 m）、后段厂务副柜（0.36 m / 高 2.54 m），形成前矮—中高—后矮的阶梯轮廓。',
+        function: '面向 300 mm 晶圆的批式热处理设备学习模型。整体抽象为 EFEM 自动传输、Load Port、立式工艺管、多区加热、气路 / 真空与厂务接口等层级；爆炸视图按前段前移、中段侧门左右展开与顶箱上移、后段后移展示模块关系。',
+        checks: ['先从整机识别物流方向：FOUP → 晶圆传输 → 工艺管 → FOUP。', '日常巡检关注状态灯、报警、门锁、异响、颗粒以及温场 / 压力趋势。', '实际温区数量、管径、自动化配置和接口随机台工艺配置而异。'],
+        safety: '本模型用于结构认知，不是原厂维修手册。高温、特气、真空和电气作业必须经过授权，并严格执行厂内安全规范。'
+      },
+      efem: {
+        name: '前端装载与晶圆传输区',
+        english: 'EFEM — Equipment Front End Module / Load Port / Transfer Robot',
+        location: '位于机台窄正面的低柜，纵深约 0.47 m、高约 2.45 m；包含 FOUP 装载接口、内凹承载区、传输机械臂、双浅色方窗、小型控制按钮、侧面黑色竖窗与 EMO 急停按钮。',
+        function: 'Load Port 承接并定位 300 mm FOUP，配合开盒与晶圆 Mapping；EFEM 内的机械臂在洁净受控环境中取放晶圆，将晶圆送入后续装载位置。正面控制区用于状态查看与授权操作。',
+        checks: ['检查 FOUP 定位、载台水平、Mapping 结果和机械臂原点，防止歪片、叠片或掉片。', '按规范清洁内凹承载区与方窗，关注颗粒、静电和晶圆滑移等异常。', '确认门互锁、传感器、EMO 与状态指示有效；报警后先查明原因再复位。'],
+        safety: '禁止绕过门禁或在机械臂运动区域伸手。EMO 仅用于紧急停止；恢复运行前必须确认人员、晶圆和设备状态。'
+      },
+      furnace: {
+        name: '立式炉体与侧柜',
+        english: 'Vertical Process Tube / Multi-zone Heater / Side Service Cabinets',
+        location: '位于中段最高主柜，纵深约 1.62 m、高约 2.91 m。爆炸视图中，左右大型检修柜门向外分离，内部开口剖示加热器、石英工艺管与晶圆舟。',
+        function: '立式工艺管提供受控的热处理空间，多区加热器建立温场；晶圆舟承载批量晶圆，气路与密封系统配合完成工艺所需的温度、气氛和压力控制。侧柜为保护与维护边界。',
+        checks: ['通过工艺数据关注温场均匀性、升降温曲线、热电偶校准和区段功率偏差。', '检查法兰与密封件状态，关注漏气、压力波动、真空保持和异常颗粒。', '按周期检查石英管裂纹 / 析晶、晶圆舟污染与变形；更换后按要求做清洁和工艺验证。'],
+        safety: '炉体可能长期保持高温，石英件易碎且可能带有工艺残留。降温、吹扫、置换、挂牌上锁并确认条件后，才可由授权人员维护。'
+      },
+      top: {
+        name: '顶部排风与散热模块',
+        english: 'Top FFU / Exhaust and Thermal Management Module',
+        location: '位于机台最高处，包括顶部盖板、FFU / 风扇格栅、排风通道以及状态塔灯。',
+        function: '组织设备顶部气流与散热，协助排出热负荷及按设计收集的逸散气体；FFU 与排风共同维持设备周边的洁净和热环境。塔灯用于远距离显示运行状态。',
+        checks: ['检查滤网 / FFU 压差、风扇运转、振动异响与排风量，避免风量衰减导致温升。', '确认格栅无遮挡、连接无松脱；关注排风温度及异常气味，但不要以嗅觉判断安全性。', '清洁或更换过滤器后检查密封和气流状态，塔灯颜色含义以现场配置为准。'],
+        safety: '顶部作业需使用合规登高设施并防坠落。排风可能连接有害工艺副产物系统，不得随意断开、封堵或改变风量。'
+      },
+      rear: {
+        name: '后端厂务接口区',
+        english: 'Facilities Rear — Gas / CDA / Cooling Water / Exhaust / Main Power',
+        location: '位于机台后侧窄面。模型以独立接头和文字牌示意 N₂、CDA、冷却水、工艺气路、排气与主电源区域。',
+        function: '将机台连接到厂务供应与排放系统，为工艺和控制系统提供气体、冷却、排风及电力。清晰、持久的接口标识有助于避免误接并支持点检。',
+        checks: ['核对介质名称、流向、压力 / 流量与接口标识，关注泄漏、结露、腐蚀和管路应力。', '冷却水关注进出水温差、流量与泄漏；气路按批准方法做保压或检漏。', '主电源与接地定期检查；排气接口关注冷凝、堵塞和连接密封。'],
+        safety: '特气与化学品系统不可凭本模型操作。维修前执行能源隔离和 LOTO，按介质要求进行泄压、吹扫、检测，并使用适配的检漏与防护设备。'
+      },
+      base: {
+        name: '重型底座与调平支撑',
+        english: 'Base Frame / Leveling Feet / Structural Support',
+        location: '位于整机最底部，包括重型钢架、纵向承力构件、可调地脚与防滑脚垫。',
+        function: '承受炉体、机柜与前端机构载荷，维持整体刚度和水平，减少振动与形变对晶圆传输、密封及温场稳定性的影响。',
+        checks: ['检查地脚受力、脚垫老化、紧固件松动和底座腐蚀，确认机台没有异常晃动。', '移机或检修后按要求重新调平，并验证传输机构、门板和密封面的配合。', '保持底部清洁和排水通畅，不随意焊接、切割或改变承重结构。'],
+        safety: '搬运和顶升必须使用额定能力合适的工装及规定受力点。机台未可靠支撑前，人员不得进入下方或拆卸承力件。'
+      }
+    };
+
+    Object.assign(partData.overview, {
+      principle: '批式立式炉以受控温场、气氛和自动晶圆传输完成多片晶圆的共同热处理。这里用模块分解帮助理解物流与能量流，而非复原内部制造图。',
+      process: '教学链路为装载与传输 → 晶舟入炉 → 升温 → 恒温 → 降温 → 出炉。右侧时序及 800°C 设定均为演示。',
+      confidence: 'B：外观比例与三段轮廓依据所给照片抽象；C：批式热处理模块划分为行业通用原理；D：爆炸方向、尺寸细分及操作流程为演示。'
+    });
+    Object.assign(partData.efem, {
+      principle: '通用 EFEM 通过载台定位、晶圆检测和机械臂取放，在受控洁净环境中完成片间传递；具体机构与真机配置可能不同。',
+      process: '为晶舟装载准备晶圆并维持传输过程中的洁净、定位与可追溯性。页面中的单片往复运动只是原理动画。',
+      confidence: 'B：正面腔体、显示窗、按钮和色带位置来自照片；C：EFEM 功能为行业通用原理；D：机械臂结构与传输路径为示意，非原厂布局。'
+    });
+    Object.assign(partData.furnace, {
+      principle: '加热元件向工艺管及批量晶圆提供热量，分区传感与控制用于减小轴向温差；气路与排气协同建立工艺环境。',
+      process: '提供升温、恒温与降温阶段所需的热场和气氛。温区划分、温度数值与颜色变化均由本页模拟。',
+      confidence: 'C：工艺管、加热、传感和晶舟关系按行业通用原理；D：内部几何、4/5/6 区切换及热颜色是教学抽象，不代表真实配置。'
+    });
+    Object.assign(partData.top, {
+      principle: '风扇与过滤单元组织局部气流，排风通道带走热负荷；不同机台的过滤和排风边界须依据设计资料确认。',
+      process: '保障电子部件与机柜热环境，并按设备设计支持洁净和排气管理。塔灯只用于状态提示，不能替代报警诊断。',
+      confidence: 'B：顶部格栅与塔灯位置可观察；C：散热、FFU 与排风作用为通用原理；D：塔灯颜色映射和闪烁完全由本页定义。'
+    });
+    Object.assign(partData.rear, {
+      principle: '厂务系统将电力、气体、冷却与排风连接到机台，各介质需要独立标识、隔离和监控，不能以外观判断内部状态。',
+      process: '为温控、气路、机构和控制系统提供稳定公用条件。接口排布仅为认知辅助，不用于接管或现场配线。',
+      confidence: 'B：后柜与接口区域按照片抽象；C：N₂、CDA、PCW、排气和电源的作用为通用原理；D：接口位置、数量和文字布局为示意。'
+    });
+    Object.assign(partData.base, {
+      principle: '刚性底座和调平支承控制机台姿态与载荷传递，避免结构变形影响机构定位、密封和炉体稳定。',
+      process: '为长期稳定的传输与热处理提供机械基准。页面不模拟调平计算或承载校核。',
+      confidence: 'B：低矮底座轮廓按照片处理；C：调平和支撑作用为通用机械原理；D：地脚、纵梁和尺寸为几何示意。'
+    });
+
+    const componentData = {
+      hmi: {
+        name: '主显示窗（教学识别）', english: 'Main Display Window / HMI Learning Hotspot', short: '主显示窗',
+        location: '正面灰蓝控制带左侧的浅色方形窗口。',
+        function: '作为观察显示区域的教学入口；照片不能确认其真实界面、操作系统或原厂菜单。',
+        principle: '工业显示界面通常汇总状态、趋势和授权操作信息，但具体功能取决于设备软件配置。',
+        process: '教学中用于关联演示阶段、温度与报警信息；本页监控面板不是该窗口的软件复刻。',
+        checks: ['保持窗口清洁，观察显示异常或通信故障。', '实际操作权限与界面含义以现场手册为准。'],
+        safety: '不要根据本页模拟画面推断真机按键流程。',
+        confidence: 'B：方形窗口的位置与外观可见；C：工业显示的一般作用；D：HMI 教学命名与页面数据为模拟。'
+      },
+      functionKeys: {
+        name: '小型功能键', english: 'Small Front Function Keys — Unlabelled', short: '功能键',
+        location: '正面控制带中部与右侧的四个黑色小按钮。',
+        function: '用于识别照片可见的物理按键区域，不赋予任何原厂按钮名称或功能。',
+        principle: '设备按键可承担导航、确认或辅助控制，但必须由标识、手册和权限逻辑确定。',
+        process: '本页仅通过右侧独立模拟按钮控制教学流程，不把任何功能映射到这四个几何按钮。',
+        checks: ['检查外观、回弹与标识完整性。', '不得未经确认试按或屏蔽真实设备按键。'],
+        safety: '未知按键不得随意操作；急停与普通停止必须按现场标识区分。',
+        confidence: 'B：按钮数量、颜色和大致位置可观察；D：点击热点只打开教学说明，不表示真实键功能。'
+      },
+      auxDisplay: {
+        name: '辅助显示窗', english: 'Auxiliary Square Display Window', short: '辅助显示窗',
+        location: '正面控制带中部偏右的第二块浅色方形窗口。',
+        function: '作为独立观察区域建模，不推断其真实测量量、画面内容或控制器类型。',
+        principle: '辅助显示在工业设备上可呈现状态或仪表信息，但本模型没有资料确认其具体用途。',
+        process: '用于说明主显示与辅助信息可能分离的界面概念，不展示虚构读数。',
+        checks: ['观察显示与背光是否异常。', '任何读数判断均须依据真实设备定义。'],
+        safety: '不得将本页演示温度当作真机窗口读数。',
+        confidence: 'B：窗口位置与形状可观察；C：辅助显示概念为通用认知；D：具体教学分类不代表原厂定义。'
+      },
+      workChamber: {
+        name: '中央内凹作业腔', english: 'Recessed Front Work Chamber / Loading Interface', short: '作业腔',
+        location: '正面中部的内凹空载腔体，包含背板、侧壁、导轨和下部机构条。',
+        function: '展示晶圆装载与传输接口的空间关系；不添加照片中没有的外置 FOUP。',
+        principle: '通用装载区域通过定位、传感和机构运动实现晶圆或载具的安全交接。',
+        process: '教学中作为晶圆传输动画的起点，实际载具与机构配置须以真机为准。',
+        checks: ['关注颗粒、定位、导轨和传感器状态。', '运动前确认人员与异物离开机构区域。'],
+        safety: '严禁在真实机械臂运动时伸手或绕过互锁。',
+        confidence: 'B：内凹腔体与可见机构条按照片建模；C：装载定位为通用原理；D：晶圆路径为动画示意。'
+      },
+      operationPanel: {
+        name: '正面控制带', english: 'Front Operation Panel Band', short: '控制带',
+        location: '两块方形窗口与四个小按钮所在的灰蓝色水平面板。',
+        function: '将显示和物理按键组织在统一操作区域，保持参考图的紧凑正面布局。',
+        principle: '工业操作面板通常把人机交互集中在便于观察的位置，并受权限与安全逻辑约束。',
+        process: '用于讲解状态观察和授权操作的空间关系；右侧网页按钮不属于真机面板。',
+        checks: ['检查面板固定、窗口与按钮外观。', '按现场规定保持标识清晰，不自行更改面板功能。'],
+        safety: '网页 START、STOP 与 EMO DEMO 只控制浏览器动画。',
+        confidence: 'B：控制带颜色与位置可观察；C：人机交互区域的一般作用；D：网页模拟控件与原面板无信号连接。'
+      },
+      safetyControl: {
+        name: '红黄安全组件 / EMO 教学点', english: 'Front Safety Control / Emergency-state Learning Point', short: '安全组件',
+        location: '正面右下方黑色机构条上的黄色底座与红色按钮；左右侧面没有该组件。',
+        function: '用于识别照片可见的红黄安全元件，并讲解紧急状态与普通流程停止的区别。',
+        principle: '紧急停止属于安全功能，其回路、复位条件和危险能量切断范围必须由真实安全设计确定。',
+        process: 'EMO DEMO 冻结本页传输和加热演示并锁定流程，只有 RESET 可恢复初始演示；不代表真实安全回路。',
+        checks: ['真实设备须按批准周期验证安全功能。', '复位前查明原因并确认人员、机构和工艺状态。'],
+        safety: '本页按钮绝不连接真实 EMO。普通 STOP 不具备紧急停止的安全含义。',
+        confidence: 'B：正面红黄元件可观察；C：紧急停止的一般安全原则；D：EMO DEMO 行为和提示为模拟，非原厂回路定义。'
+      },
+      identityBand: {
+        name: '紫蓝色标识色带', english: 'Lavender Identification Band / TELINDY PLUS Marking', short: '标识色带',
+        location: '中央作业腔下方、下部柜门上方的紫蓝色水平细带。',
+        function: '保留参考图中的型号视觉识别与正面分段，不将其误作工艺状态灯。',
+        principle: '设备铭牌与识别色带用于产品识别和维护核对，与安全或工艺状态指示应分开理解。',
+        process: '无直接工艺控制作用；可帮助学习者确认所讲解的机台与正面区域。',
+        checks: ['核对设备型号与资产标识。', '保持铭牌清晰，不用腐蚀性方式清洁。'],
+        safety: '型号相近不代表配置、软件或安全回路相同。',
+        confidence: 'B：色带、型号文字与位置按照片处理；D：Canvas 重绘文字为几何模型的清晰化表达。'
+      },
+      lowerDoor: {
+        name: '下部平整柜门', english: 'Plain Lower Front Access Door', short: '下部柜门',
+        location: '正面最下方的浅灰平整门板，包含小锁扣和顶部接缝。',
+        function: '形成下部维护边界并保持参考图中的简洁外观。',
+        principle: '检修门用于隔离内部机构与电气区域，实际开启可能需要授权、互锁或能源隔离。',
+        process: '不直接参与热处理；为维护、清洁和安全防护提供结构边界。',
+        checks: ['检查门锁、铰链、密封与面板变形。', '维护后确认门板关闭且相关互锁恢复。'],
+        safety: '不得把打开柜门作为通用排查手段；先遵守授权和 LOTO。',
+        confidence: 'B：门板、锁扣与接缝按照片建模；C：维护边界为通用设备原理；D：内部空间为教学抽象。'
+      },
+      processTube: {
+        name: '立式工艺管', english: 'Vertical Process Tube / Quartz Reactor', short: '工艺管',
+        location: '中段主柜中心的竖直圆筒，SECTION VIEW 中切换为局部剖开结构。',
+        function: '提供与机柜外部环境分隔的热处理空间，并容纳晶舟和批量晶圆。',
+        principle: '通用立式炉利用竖直堆叠晶圆与受控气流、热场，实现批式处理；材料和结构依工艺而定。',
+        process: '承载升温、恒温、降温及气氛控制过程，是温度与气体演示的空间中心。',
+        checks: ['由授权人员关注裂纹、污染、密封与更换周期。', '维护后进行规定的清洁、检漏和工艺验证。'],
+        safety: '高温与易碎石英件可造成严重伤害；必须降温、隔离并遵守专用维护规程。',
+        confidence: 'C：立式工艺管功能为行业通用原理；D：尺寸、剖口和透明度为教学几何，不是原厂制造图。'
+      },
+      heater: {
+        name: '电阻加热器', english: 'Resistance Heater Assembly', short: '加热器',
+        location: '工艺管外围的开口圆筒及金属结构带。',
+        function: '向工艺管和晶圆提供热量；开口设计便于观察内部层次。',
+        principle: '电能经加热元件转化为热能，通过辐射、传导与气体耦合形成温场。',
+        process: '在 Ramp Up 提供热量，在 Soak 维持设定，在 Ramp Down 按控制策略减小热输入。',
+        checks: ['关注区段功率偏差、绝缘、连接与异常过热。', '结合温度和校准数据分析，不仅凭颜色判断。'],
+        safety: '加热器可高温且带电；维护前必须冷却、断电和 LOTO。',
+        confidence: 'C：电阻加热原理为行业通用知识；D：炉体橙红颜色随演示温度变化，不代表真实材料颜色或功率。'
+      },
+      heaterZone: {
+        name: '可配置独立温区', english: 'Configurable Multi-zone Heating — 4 / 5 / 6 Zones', short: '多温区',
+        location: '加热器沿竖直方向划分的半透明彩色区段，默认四区。',
+        function: '演示多个加热区段沿轴向独立调节的概念，可切换四、五或六区。',
+        principle: '分区控制通过独立传感与功率调节补偿轴向热损失和负载差异。',
+        process: '用于讲解温场均匀性和区段协同；各温区细微色差仅为可视化。',
+        checks: ['关注区段温度偏差、输出功率和传感器校准。', '修改真实温区配置必须经过工程验证。'],
+        safety: '不得用本页设置推断真机温区数量或修改真实控制参数。',
+        confidence: 'C：多区控制为通用原理；D：4/5/6 区选项、区段尺寸和颜色均为演示，默认四区不是 TEL 固定配置声明。'
+      },
+      thermocouple: {
+        name: '热电偶与温度传感', english: 'Thermocouples / Temperature Sensing', short: '热电偶',
+        location: '工艺管两侧的细杆与轴向测点，SECTION VIEW 中显示。',
+        function: '表示温度反馈测量位置，为分区控制和曲线显示提供概念对应。',
+        principle: '热电偶利用塞贝克效应产生与温差相关的电势，经补偿和线性化得到温度。',
+        process: '反馈用于升温斜率、恒温稳定性和区段偏差控制。页面曲线来自数学状态机，不是真实采样。',
+        checks: ['关注校准、漂移、接触状态和补偿导线。', '异常读数应结合独立测量与工艺数据判断。'],
+        safety: '传感器附近可能高温且带电，不得带能量拆接。',
+        confidence: 'C：热电偶原理和温控作用为通用知识；D：测点数量、位置与采样曲线为教学模拟。'
+      },
+      quartzBoat: {
+        name: '石英晶圆舟', english: 'Quartz Wafer Boat', short: '石英晶舟',
+        location: '工艺管内部的竖直支撑架与上下圆盘，随晶舟升降动画移动。',
+        function: '按固定间距承载多片晶圆，并维持批式处理所需的机械排列。',
+        principle: '耐高温、低污染支撑结构使晶圆保持间距，以利于温度和气氛分布。',
+        process: '装载后进入工艺位，处理完成后下降出炉；具体槽数和结构与工艺配置有关。',
+        checks: ['检查污染、变形、裂纹和槽位完整性。', '按规范清洗、搬运和验证颗粒表现。'],
+        safety: '石英件易碎且可能高温或带残留，必须使用专用工装和防护。',
+        confidence: 'C：晶舟承载作用为通用原理；D：20 槽几何、升降距离和速度为演示，不代表真机容量。'
+      },
+      wafer: {
+        name: '300 mm 晶圆', english: '300 mm Silicon Wafers / Transfer Animation', short: '晶圆',
+        location: '晶舟上的水平圆片；COMPONENT MODE 与剖视时可观察单片传输动画。',
+        function: '作为热处理对象展示装载、批式堆叠和卸载过程。',
+        principle: '晶圆在受控温度与气氛中发生工艺所需的热学或材料变化，具体机制由工艺类型决定。',
+        process: 'WAFER TRANSFER 阶段逐片增加， unload 阶段逐片减少；20 片仅用于清晰演示。',
+        checks: ['关注滑片、裂片、颗粒和 Mapping 异常。', '真实批次数量与路径必须依设备和工艺设定。'],
+        safety: '自动化区域存在夹伤风险；真实取放必须按授权程序执行。',
+        confidence: 'A：本模型对象按用户指定为 300 mm 机台；C：晶圆批式处理为通用原理；D：20 片数量、路径和时序为模拟。'
+      },
+      boatElevator: {
+        name: '晶舟升降机构', english: 'Boat Elevator / Vertical Loading Mechanism', short: '晶舟升降',
+        location: '工艺管下方的底座、导向件、升降杆和活动平台。',
+        function: '表示晶舟在低位装载与高位工艺位置之间的竖直运动。',
+        principle: '驱动与导向机构控制位置、速度和重复定位，并配合互锁避免碰撞。',
+        process: 'BOAT LOAD 中上升，BOAT UNLOAD 中下降；暂停或紧急演示时保持当前位置。',
+        checks: ['关注原点、定位、导向、异响与运动阻力。', '维护后按规定执行低速验证和互锁确认。'],
+        safety: '升降区域有挤压和坠落风险，禁止绕过互锁或进入运动空间。',
+        confidence: 'C：升降装载为立式炉通用功能概念；D：机构形状、行程和速度为教学模拟。'
+      },
+      gasDelivery: {
+        name: '工艺气体输送', english: 'Process Gas Delivery / Manifold', short: '气体输送',
+        location: '下部进气管、歧管和连接至工艺区域的管线。',
+        function: '表示工艺气体或吹扫气体从厂务端进入受控输送路径。',
+        principle: '洁净管路、阀件和流量控制协同提供规定气体组成，并避免交叉污染。',
+        process: '为吹扫、气氛建立和工艺供气提供路径；本页不定义真实气体种类、顺序或流量。',
+        checks: ['按批准方法检漏并关注压力、纯度和污染。', '核对介质标识和阀位，禁止凭外观判断气体。'],
+        safety: '特气可能易燃、有毒、腐蚀或窒息；必须由授权人员按专项规程操作。',
+        confidence: 'C：洁净气路与流量控制为通用原理；D：管线、阀件和“气体状态”文本为示意，非原厂 P&ID。'
+      },
+      mfc: {
+        name: '质量流量控制器', english: 'Mass Flow Controllers — Concept Model', short: 'MFC',
+        location: '炉体下方气路中的三个小型控制模块。',
+        function: '用于识别气路中的流量控制环节，三个模块只是布局示意。',
+        principle: 'MFC 通过热式等测量原理与调节阀形成闭环，将气体流量控制在设定值。',
+        process: '为不同工艺阶段提供受控气体流量；本页仅显示 ON / OFF 概念，不模拟真实 sccm 数值。',
+        checks: ['关注零点漂移、响应、校准与气体适配。', '更换后按规定检漏、校准并验证工艺。'],
+        safety: '拆卸气路部件前必须隔离、泄压、吹扫并确认介质安全。',
+        confidence: 'C：MFC 闭环控制为通用原理；D：模块数量、位置和开关状态不代表真机气路配置。'
+      },
+      vacuumExhaust: {
+        name: '真空与工艺排气', english: 'Vacuum / Process Exhaust Concept', short: '真空排气',
+        location: '下部后侧泵体、排气管与炉体连接管线。',
+        function: '表示压力控制、气体排出和厂务排风之间的功能边界。',
+        principle: '泵、阀和压力测量可用于降低压力并移除工艺气体；具体炉型并不必然采用相同真空架构。',
+        process: '支持压力与气氛管理，尾气须进入适配的处理或排放系统。',
+        checks: ['关注压力趋势、泄漏、泵状态和排气连接。', '维护前确认尾气、冷凝物和残留风险。'],
+        safety: '真空、高温和有害副产物风险并存，禁止直接拆卸或封堵排气。',
+        confidence: 'C：真空与排气原理为通用知识；D：本页组件不声明 TELINDY Plus 的真实泵型或真空等级。'
+      },
+      pcw: {
+        name: '工艺冷却水系统', english: 'Process Cooling Water — PCW', short: 'PCW',
+        location: '炉体右侧与后端的蓝色供回水管路。',
+        function: '表示向需要热管理的部件提供冷却水并带走热量。',
+        principle: '受控流量与供回水温差通过对流换热移除设备热负荷。',
+        process: '帮助维持炉体外围、电子部件或其他设计部件的温度稳定，具体冷却对象须查手册。',
+        checks: ['关注流量、供回水温差、结露、腐蚀和泄漏。', '管路作业后检查密封并确认流向正确。'],
+        safety: '冷却不代表炉体已无高温；拆卸前需隔离、泄压并防范烫伤和漏水。',
+        confidence: 'B：后端厂务区域按照片抽象；C：PCW 热交换为通用原理；D：管路位置与冷却对象为示意。'
+      },
+      electricalCabinet: {
+        name: '电气控制区', english: 'Electrical Control Cabinet / Power & Control', short: '电气控制',
+        location: '中段下部的深色电控箱与分层模块，SECTION VIEW 中显示。',
+        function: '表示供电、控制与驱动模块的集中安装区域。',
+        principle: '控制器依据传感反馈执行温度、运动与互锁逻辑，但真实 PLC 型号和信号不在本模型中定义。',
+        process: '为温控、晶圆传输、升降和安全监控提供电气与控制基础。',
+        checks: ['由合格人员关注电源、接地、散热、连接与诊断信息。', '遵守电气安全、静电防护和变更管理。'],
+        safety: '存在电击、电弧和储能风险；必须授权、断电、验电并执行 LOTO。',
+        confidence: 'C：电控区功能为通用原理；D：模块外形、数量与位置为示意，页面没有真实 PLC 信号或接线图。'
+      }
+    };
+    Object.assign(partData, componentData);
+    const frontComponentIds = ['hmi', 'functionKeys', 'auxDisplay', 'workChamber', 'operationPanel', 'safetyControl', 'identityBand', 'lowerDoor'];
+    const internalComponentIds = ['processTube', 'heater', 'heaterZone', 'thermocouple', 'quartzBoat', 'wafer', 'boatElevator', 'gasDelivery', 'mfc', 'vacuumExhaust', 'pcw', 'electricalCabinet'];
+
+    // HTML 标签跟随各自三维锚点，并随爆炸模块一起移动。
+    const labelsRoot = document.getElementById('labels');
+    let labelsVisible = true;
+    const labels = [];
+
+    function addLabel(parent, part, text, position, component = false) {
+      const anchor = new THREE.Object3D();
+      anchor.position.set(...position);
+      parent.add(anchor);
+      const element = document.createElement('div');
+      element.className = 'part-label';
+      element.textContent = text;
+      element.dataset.part = part;
+      labelsRoot.appendChild(element);
+      labels.push({ anchor, element, part, component, projected: new THREE.Vector3() });
+    }
+
+    addLabel(efem, 'efem', 'EFEM / 装载与传输', [0, 2.53, 1.10]);
+    addLabel(furnace, 'furnace', '立式工艺管 / 多区加热', [0, 2.28, -0.28]);
+    addLabel(rightSide, 'furnace', '侧柜门与维护面板', [0.49, 1.55, -0.63]);
+    addLabel(top, 'top', 'FFU / 顶部排风', [0, 2.88, -0.60]);
+    addLabel(rear, 'rear', '厂务接口 / 主电源', [0, 1.92, -1.30]);
+    addLabel(base, 'base', '重型底座 / 调平地脚', [0, 0.18, 0.92]);
+
+    const hotspotsRoot = document.getElementById('hotspots');
+    const componentHotspots = [];
+    const hotspotMaterial = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, colorWrite: false });
+
+    function registerComponent(id, objects, labelParent = null, labelPosition = null) {
+      const list = Array.isArray(objects) ? objects : [objects];
+      partObjects[id] = list;
+      for (const object of list) {
+        object.traverse(child => {
+          if (child.isMesh) {
+            child.userData.part = id;
+            child.userData.component = id;
+          }
+        });
+      }
+      if (labelParent && labelPosition) addLabel(labelParent, id, componentData[id].short, labelPosition, true);
+    }
+
+    function makeFrontTarget(id, size, position) {
+      const target = addBox(efem, size, position, hotspotMaterial, `${id} component hotspot target`);
+      target.castShadow = false;
+      target.receiveShadow = false;
+      registerComponent(id, target);
+      return target;
+    }
+
+    makeFrontTarget('hmi', [0.23, 0.24, 0.045], [-0.265, 1.50, 1.185]);
+    const keyTargets = new THREE.Group();
+    efem.add(keyTargets);
+    for (const x of [-0.065, 0.345]) {
+      for (const y of [1.535, 1.445]) {
+        const target = addBox(keyTargets, [0.068, 0.052, 0.04], [x, y, 1.185], hotspotMaterial);
+        target.castShadow = false;
+        target.receiveShadow = false;
+      }
+    }
+    registerComponent('functionKeys', keyTargets);
+    makeFrontTarget('auxDisplay', [0.21, 0.23, 0.045], [0.145, 1.50, 1.187]);
+    makeFrontTarget('workChamber', [0.70, 0.38, 0.06], [0, 1.075, 1.15]);
+    makeFrontTarget('operationPanel', [0.87, 0.36, 0.025], [0, 1.49, 1.135]);
+    makeFrontTarget('safetyControl', [0.09, 0.09, 0.065], [0.357, 0.81, 1.19]);
+    makeFrontTarget('identityBand', [0.86, 0.13, 0.035], [0, 0.685, 1.15]);
+    makeFrontTarget('lowerDoor', [0.81, 0.44, 0.035], [0, 0.375, 1.15]);
+
+    const hotspotPositions = [
+      [-0.28, 1.64, 1.25], [0.345, 1.63, 1.25], [0.145, 1.34, 1.25], [0, 1.10, 1.27],
+      [-0.03, 1.74, 1.23], [0.357, 0.86, 1.26], [-0.16, 0.69, 1.23], [0, 0.37, 1.21]
+    ];
+    frontComponentIds.forEach((id, index) => {
+      const anchor = new THREE.Object3D();
+      anchor.position.set(...hotspotPositions[index]);
+      efem.add(anchor);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'component-hotspot';
+      button.dataset.component = id;
+      button.setAttribute('aria-label', `${index + 1}. ${componentData[id].name}`);
+      const number = document.createElement('span');
+      number.className = 'hotspot-number';
+      number.textContent = String(index + 1).padStart(2, '0');
+      const caption = document.createElement('span');
+      caption.textContent = componentData[id].short;
+      button.append(number, caption);
+      button.addEventListener('click', () => selectPart(id, true));
+      hotspotsRoot.appendChild(button);
+      componentHotspots.push({ id, anchor, button, projected: new THREE.Vector3() });
+    });
+
+    registerComponent('processTube', quartzTube, furnace, [0, 2.47, coreZ + 0.13]);
+    registerComponent('heater', [heaterShell, ...heaterBands], furnace, [0.38, 2.28, coreZ]);
+    registerComponent('heaterZone', heaterZonesRoot, furnace, [0.43, 1.82, coreZ]);
+    registerComponent('thermocouple', thermocoupleGroup, furnace, [-0.36, 2.17, coreZ]);
+    registerComponent('quartzBoat', quartzBoatGroup, furnace, [-0.19, 1.98, coreZ + 0.20]);
+    registerComponent('wafer', waferGroup, furnace, [0.16, 1.43, coreZ + 0.23]);
+    registerComponent('boatElevator', elevatorGroup, furnace, [0, 0.34, coreZ + 0.27]);
+    registerComponent('gasDelivery', [gasPipe, gasDeliveryGroup], furnace, [0.20, 0.64, 0.25]);
+    registerComponent('mfc', mfcGroup, furnace, [0.31, 0.47, 0.52]);
+    registerComponent('vacuumExhaust', [exhaustPipe, vacuumGroup], furnace, [-0.26, 0.58, -0.72]);
+    registerComponent('pcw', [coolingPipe, pcwGroup], furnace, [0.37, 1.35, -0.72]);
+    registerComponent('electricalCabinet', electricalGroup, furnace, [-0.29, 1.15, 0.57]);
+
+    const shellEntries = [];
+    const ghostMaterialCache = new Map();
+    const towerMeshSet = new Set(Object.values(towerLightMeshes));
+    for (const group of [efem, leftSide, rightSide, top, rear]) {
+      group.traverse(mesh => {
+        if (!mesh.isMesh || mesh.userData.component || towerMeshSet.has(mesh)) return;
+        if (mesh.material === materials.red || mesh.material === materials.yellow || mesh.material === hotspotMaterial) return;
+        const original = mesh.material;
+        if (Array.isArray(original)) return;
+        if (!ghostMaterialCache.has(original)) {
+          const ghost = original.clone();
+          ghost.transparent = true;
+          ghost.opacity = original.isMeshBasicMaterial ? 0.16 : Math.min(original.opacity ?? 1, 0.19);
+          ghost.depthWrite = false;
+          ghostMaterialCache.set(original, ghost);
+        }
+        shellEntries.push({ mesh, original, ghost: ghostMaterialCache.get(original) });
+      });
+    }
+
+    // 选择高亮使用真实包围盒，可跨 EFEM、侧柜等多个子组。
+    const selectionBounds = new THREE.Box3();
+    const selectionHelper = new THREE.Box3Helper(selectionBounds, 0x009ed0);
+    selectionHelper.material.depthTest = false;
+    selectionHelper.material.transparent = true;
+    selectionHelper.material.opacity = 0.92;
+    selectionHelper.renderOrder = 50;
+    selectionHelper.visible = false;
+    scene.add(selectionHelper);
+
+    let selectedPart = null;
+    let targetExplode = 0;
+    let currentExplode = 0;
+    let cameraTransition = false;
+    const cameraGoal = new THREE.Vector3();
+    const targetGoal = new THREE.Vector3();
+
+    const infoCard = document.getElementById('infoCard');
+    const explodeButton = document.getElementById('explodeButton');
+    const explodeSlider = document.getElementById('explodeSlider');
+    const explodeOutput = document.getElementById('explodeOutput');
+    const rotateButton = document.getElementById('rotateButton');
+    const labelsButton = document.getElementById('labelsButton');
+
+    function getPartBounds(part) {
+      const bounds = new THREE.Box3();
+      const objects = partObjects[part] || partObjects.overview;
+      for (const object of objects) {
+        object.updateWorldMatrix(true, true);
+        bounds.union(new THREE.Box3().setFromObject(object));
+      }
+      return bounds;
+    }
+
+    function focusPart(part) {
+      if (part === 'overview') {
+        resetCamera();
+        return;
+      }
+      const bounds = getPartBounds(part);
+      const center = bounds.getCenter(new THREE.Vector3());
+      const size = bounds.getSize(new THREE.Vector3());
+      const direction = camera.position.clone().sub(controls.target).normalize();
+      const distance = Math.max(1.35, Math.max(size.x, size.y, size.z) * 1.45 + 0.35);
+      cameraGoal.copy(center).addScaledVector(direction, distance);
+      targetGoal.copy(center);
+      cameraTransition = true;
+    }
+
+    const mobileModelButton = document.getElementById('mobileModel');
+    const mobileProcessButton = document.getElementById('mobileProcess');
+    const mobileStatus = document.getElementById('mobileStatus');
+    const mobileLayout = window.matchMedia('(max-width: 760px)');
+    let activeMobilePanel = null;
+
+    function showMobilePanel(panel) {
+      activeMobilePanel = panel;
+      const mobile = mobileLayout.matches;
+      document.querySelector('.control-panel').hidden = mobile && panel !== 'model';
+      document.querySelector('.simulation-panel').hidden = mobile && panel !== 'process';
+      infoCard.hidden = panel !== 'info';
+      mobileModelButton.classList.toggle('active', panel === 'model');
+      mobileProcessButton.classList.toggle('active', panel === 'process');
+      mobileModelButton.setAttribute('aria-pressed', String(panel === 'model'));
+      mobileProcessButton.setAttribute('aria-pressed', String(panel === 'process'));
+    }
+
+    mobileModelButton.addEventListener('click', () => showMobilePanel(activeMobilePanel === 'model' ? null : 'model'));
+    mobileProcessButton.addEventListener('click', () => showMobilePanel(activeMobilePanel === 'process' ? null : 'process'));
+    document.getElementById('mobileClose').addEventListener('click', () => showMobilePanel(null));
+    mobileLayout.addEventListener('change', () => showMobilePanel(activeMobilePanel));
+
+    function selectPart(part, moveCamera = true) {
+      const data = partData[part];
+      if (!data) return;
+      if (componentData[part]) {
+        setComponentMode(true);
+        if (internalComponentIds.includes(part)) setSectionView(true);
+      }
+      selectedPart = part;
+      document.getElementById('partName').textContent = data.name;
+      document.getElementById('partEnglish').textContent = data.english;
+      document.getElementById('partLocation').textContent = data.location;
+      document.getElementById('partFunction').textContent = data.function;
+      document.getElementById('partPrinciple').textContent = data.principle;
+      document.getElementById('partProcess').textContent = data.process;
+      document.getElementById('partSafety').textContent = data.safety;
+      document.getElementById('partConfidence').textContent = data.confidence;
+      document.getElementById('componentSelect').value = componentData[part] ? part : '';
+      const checks = document.getElementById('partChecks');
+      checks.replaceChildren(...data.checks.map(text => {
+        const item = document.createElement('li');
+        item.textContent = text;
+        return item;
+      }));
+      infoCard.hidden = false;
+      showMobilePanel('info');
+
+      document.querySelectorAll('[data-part]').forEach(button => {
+        if (button.tagName === 'BUTTON') button.classList.toggle('selected', button.dataset.part === part);
+      });
+      labels.forEach(label => label.element.classList.toggle('selected', label.part === part));
+      componentHotspots.forEach(hotspot => hotspot.button.classList.toggle('selected', hotspot.id === part));
+      selectionHelper.visible = true;
+      if (moveCamera) focusPart(part);
+    }
+
+    function clearSelection() {
+      selectedPart = null;
+      selectionHelper.visible = false;
+      infoCard.hidden = true;
+      document.querySelectorAll('.part-button').forEach(button => button.classList.remove('selected'));
+      document.getElementById('componentSelect').value = '';
+      componentHotspots.forEach(hotspot => hotspot.button.classList.remove('selected'));
+      labels.forEach(label => label.element.classList.remove('selected'));
+      showMobilePanel(null);
+    }
+
+    function resetCamera() {
+      cameraGoal.copy(defaultCameraPosition);
+      targetGoal.copy(defaultTarget);
+      cameraTransition = true;
+    }
+
+    function setExplodeTarget(value) {
+      targetExplode = THREE.MathUtils.clamp(value, 0, 1);
+      explodeSlider.value = Math.round(targetExplode * 100);
+      explodeOutput.textContent = `${Math.round(targetExplode * 100)}%`;
+      explodeButton.textContent = targetExplode > 0 ? '合并机台' : '爆炸视图';
+    }
+
+    explodeButton.addEventListener('click', () => setExplodeTarget(targetExplode > 0.01 ? 0 : 1));
+    explodeSlider.addEventListener('input', event => setExplodeTarget(Number(event.target.value) / 100));
+    document.getElementById('resetButton').addEventListener('click', resetCamera);
+    document.getElementById('closeInfo').addEventListener('click', clearSelection);
+
+    rotateButton.addEventListener('click', () => {
+      controls.autoRotate = !controls.autoRotate;
+      rotateButton.textContent = `自动旋转：${controls.autoRotate ? '开' : '关'}`;
+      rotateButton.classList.toggle('active', controls.autoRotate);
+      rotateButton.setAttribute('aria-pressed', String(controls.autoRotate));
+    });
+
+    labelsButton.addEventListener('click', () => {
+      labelsVisible = !labelsVisible;
+      labelsButton.textContent = `部件标签：${labelsVisible ? '开' : '关'}`;
+      labelsButton.classList.toggle('active', labelsVisible);
+      labelsButton.setAttribute('aria-pressed', String(labelsVisible));
+      labelsRoot.hidden = !labelsVisible;
+    });
+
+    document.querySelectorAll('.part-button').forEach(button => {
+      button.addEventListener('click', () => selectPart(button.dataset.part, true));
+    });
+
+    window.addEventListener('keydown', event => {
+      if (event.key === 'Escape') clearSelection();
+    });
+    controls.addEventListener('start', () => { cameraTransition = false; });
+
+    let sectionActive = false;
+    let componentModeActive = false;
+    const sectionViewButton = document.getElementById('sectionView');
+    const componentModeButton = document.getElementById('componentMode');
+
+    function setSectionView(active) {
+      sectionActive = Boolean(active);
+      for (const entry of shellEntries) entry.mesh.material = sectionActive ? entry.ghost : entry.original;
+      quartzTube.geometry = sectionActive ? quartzSectionGeometry : quartzFullGeometry;
+      internalDetails.visible = sectionActive;
+      heaterZonesRoot.visible = sectionActive;
+      sectionViewButton.classList.toggle('active', sectionActive);
+      sectionViewButton.setAttribute('aria-pressed', String(sectionActive));
+      sectionViewButton.textContent = `SECTION VIEW · 剖视：${sectionActive ? '开' : '关'}`;
+    }
+
+    function setComponentMode(active) {
+      componentModeActive = Boolean(active);
+      hotspotsRoot.hidden = !componentModeActive;
+      componentModeButton.classList.toggle('active', componentModeActive);
+      componentModeButton.setAttribute('aria-pressed', String(componentModeActive));
+      componentModeButton.textContent = `COMPONENT MODE · 热点：${componentModeActive ? '开' : '关'}`;
+    }
+
+    sectionViewButton.addEventListener('click', () => setSectionView(!sectionActive));
+    componentModeButton.addEventListener('click', () => setComponentMode(!componentModeActive));
+    document.getElementById('componentSelect').addEventListener('change', event => {
+      if (event.target.value) selectPart(event.target.value, true);
+    });
+
+    const stages = [
+      { key: 'power', en: 'POWER ON', zh: '上电', duration: 3 },
+      { key: 'check', en: 'SELF CHECK', zh: '自检', duration: 4 },
+      { key: 'load', en: 'LOAD', zh: '装载准备', duration: 5 },
+      { key: 'transfer', en: 'WAFER TRANSFER', zh: '晶圆传输', duration: 12 },
+      { key: 'boatLoad', en: 'BOAT LOAD', zh: '晶舟入炉', duration: 6 },
+      { key: 'ramp', en: 'RAMP UP', zh: '升温', duration: 18 },
+      { key: 'soak', en: 'SOAK', zh: '恒温', duration: 16 },
+      { key: 'down', en: 'RAMP DOWN', zh: '降温', duration: 18 },
+      { key: 'unload', en: 'BOAT UNLOAD', zh: '晶舟出炉', duration: 8 },
+      { key: 'complete', en: 'COMPLETE', zh: '完成', duration: 1 }
+    ];
+    const timeline = document.getElementById('timeline');
+    const timelineItems = stages.map((stage, index) => {
+      const item = document.createElement('div');
+      item.className = 'timeline-item';
+      item.dataset.stage = String(index);
+      item.textContent = `${index + 1} ${stage.en} · ${stage.zh}`;
+      timeline.appendChild(item);
+      return item;
+    });
+
+    const simUI = Object.fromEntries([
+      'statusPill', 'stageName', 'stageDetail', 'actualTemp', 'targetTemp', 'elapsedTime',
+      'waferCount', 'boatPosition', 'gasState', 'alarmBanner', 'towerScenario', 'towerMode',
+      'towerText', 'greenDot', 'yellowDot', 'redDot'
+    ].map(id => [id, document.getElementById(id)]));
+    const pauseSimButton = document.getElementById('pauseSim');
+    const sim = {
+      status: 'POWER OFF', stageIndex: -1, stageTime: 0, stageStartTemp: 25,
+      elapsed: 0, currentTemp: 25, targetTemp: 25, waferCount: 20,
+      boatText: '工艺位 · PROCESS', gasText: '关闭 · OFF', speed: 4
+    };
+    const tempHistory = [];
+    const chartCanvas = document.getElementById('tempChart');
+    const chartContext = chartCanvas.getContext('2d');
+    let sampleAccumulator = 0;
+    let uiAccumulator = 0;
+    let renderedWaferCount = 20;
+
+    function formatTime(seconds) {
+      const whole = Math.max(0, Math.floor(seconds));
+      return `${String(Math.floor(whole / 60)).padStart(2, '0')}:${String(whole % 60).padStart(2, '0')}`;
+    }
+
+    function setSimWaferCount(count) {
+      sim.waferCount = THREE.MathUtils.clamp(Math.round(count), 0, waferMeshes.length);
+      if (renderedWaferCount === sim.waferCount) return;
+      renderedWaferCount = sim.waferCount;
+      waferMeshes.forEach((mesh, index) => { mesh.visible = index < renderedWaferCount; });
+    }
+
+    function showSimMessage(text, notice = false) {
+      simUI.alarmBanner.textContent = text;
+      simUI.alarmBanner.classList.toggle('notice', notice);
+      simUI.alarmBanner.hidden = false;
+    }
+
+    function updateStageUI() {
+      const stage = stages[sim.stageIndex];
+      timelineItems.forEach((item, index) => {
+        item.classList.toggle('done', sim.stageIndex >= 0 && index < sim.stageIndex);
+        item.classList.toggle('active', index === sim.stageIndex);
+      });
+      if (!stage) {
+        simUI.stageName.textContent = 'POWER OFF · 未启动';
+        simUI.stageDetail.textContent = '点击 START 开始纯教学时序；不代表真实设备操作步骤。';
+        return;
+      }
+      simUI.stageName.textContent = `${String(sim.stageIndex + 1).padStart(2, '0')} / 10 · ${stage.en} · ${stage.zh}`;
+      simUI.stageDetail.textContent = sim.status === 'PAUSED'
+        ? 'PAUSED · 时序、温度和机构动画保持。'
+        : 'D · 教学状态机；不是原厂 Recipe、联锁逻辑或操作规程。';
+    }
+
+    function setStage(index) {
+      sim.stageIndex = index;
+      sim.stageTime = 0;
+      sim.stageStartTemp = sim.currentTemp;
+      if (stages[index].key === 'complete') {
+        sim.status = 'COMPLETE';
+        sim.targetTemp = 25;
+        sim.gasText = '关闭 · OFF';
+        sim.boatText = '装载位 · LOAD';
+        boatAssembly.position.y = -0.55;
+        elevatorPlatform.position.y = -0.12;
+        setSimWaferCount(0);
+      }
+      updateStageUI();
+      updateSimUI();
+    }
+
+    function resetSimulation() {
+      Object.assign(sim, {
+        status: 'POWER OFF', stageIndex: -1, stageTime: 0, stageStartTemp: 25,
+        elapsed: 0, currentTemp: 25, targetTemp: 25,
+        boatText: '工艺位 · PROCESS', gasText: '关闭 · OFF'
+      });
+      boatAssembly.position.y = 0;
+      elevatorPlatform.position.y = 0.43;
+      transferWafer.visible = false;
+      armA.rotation.y = -0.30;
+      armB.rotation.y = 0.42;
+      renderedWaferCount = -1;
+      setSimWaferCount(20);
+      simUI.alarmBanner.hidden = true;
+      tempHistory.length = 0;
+      tempHistory.push({ time: 0, actual: 25, target: 25 });
+      sampleAccumulator = 0;
+      updateStageUI();
+      updateSimUI();
+      drawTempChart();
+    }
+
+    function startSimulation() {
+      if (sim.status === 'RUNNING') return;
+      if (sim.status === 'PAUSED') {
+        sim.status = 'RUNNING';
+        updateStageUI();
+        updateSimUI();
+        return;
+      }
+      if (sim.status === 'ALARM' || sim.status === 'EMERGENCY') {
+        showSimMessage('演示处于锁定报警状态。请先点击 RESET；START 不会绕过报警或 EMO DEMO。');
+        return;
+      }
+      resetSimulation();
+      renderedWaferCount = -1;
+      setSimWaferCount(0);
+      sim.status = 'RUNNING';
+      setStage(0);
+    }
+
+    function stopSimulation() {
+      if (sim.status === 'ALARM' || sim.status === 'EMERGENCY') {
+        showSimMessage('普通 STOP 不能清除通用报警或 EMO DEMO。请点击 RESET 复位演示。');
+        return;
+      }
+      if (sim.status !== 'RUNNING' && sim.status !== 'PAUSED') return;
+      sim.status = 'STOPPED';
+      sim.targetTemp = 25;
+      sim.gasText = '关闭 · OFF';
+      transferWafer.visible = false;
+      showSimMessage('普通 STOP（D）：停止当前教学时序并保持晶舟位置，随后仅做温度回落动画；它不是急停，不表示危险能量已隔离。', true);
+      updateStageUI();
+      updateSimUI();
+    }
+
+    function triggerAlarmDemo() {
+      if (sim.status === 'EMERGENCY') {
+        showSimMessage('EMO DEMO 仍处于锁定状态，不能用较低等级的 ALARM DEMO 覆盖。请仅通过 RESET 复位网页演示。');
+        return;
+      }
+      sim.status = 'ALARM';
+      sim.targetTemp = 25;
+      sim.gasText = '关闭 · OFF (D)';
+      transferWafer.visible = false;
+      showSimMessage('ALARM DEMO（D）：通用过程报警演示，不对应任何 TEL 原厂报警代码。传输与流程冻结，点击 RESET 清除。');
+      updateStageUI();
+      updateSimUI();
+    }
+
+    function triggerEmoDemo() {
+      sim.status = 'EMERGENCY';
+      sim.targetTemp = 25;
+      sim.gasText = '切断 · OFF (D)';
+      transferWafer.visible = false;
+      showSimMessage('EMO DEMO（D）：仅模拟紧急状态下的流程锁定、机构冻结和红色闪烁；不代表真实安全回路或危险能量隔离。普通 STOP 无效，RESET 仅复位网页。');
+      updateStageUI();
+      updateSimUI();
+    }
+
+    document.getElementById('startSim').addEventListener('click', startSimulation);
+    pauseSimButton.addEventListener('click', () => {
+      if (sim.status === 'RUNNING') sim.status = 'PAUSED';
+      else if (sim.status === 'PAUSED') sim.status = 'RUNNING';
+      else return;
+      updateStageUI();
+      updateSimUI();
+    });
+    document.getElementById('stopSim').addEventListener('click', stopSimulation);
+    document.getElementById('resetSim').addEventListener('click', resetSimulation);
+    document.getElementById('alarmSim').addEventListener('click', triggerAlarmDemo);
+    document.getElementById('emoSim').addEventListener('click', triggerEmoDemo);
+    document.getElementById('simSpeed').addEventListener('change', event => { sim.speed = Number(event.target.value); });
+    document.getElementById('zoneCount').addEventListener('change', event => {
+      buildHeaterZones(Number(event.target.value));
+      heaterZonesRoot.visible = sectionActive;
+    });
+
+    function advanceSimulation(delta) {
+      const step = delta * sim.speed;
+      if (sim.status === 'STOPPED' || sim.status === 'ALARM' || sim.status === 'EMERGENCY') {
+        sim.currentTemp = THREE.MathUtils.lerp(sim.currentTemp, 25, 1 - Math.exp(-step * 0.08));
+        return;
+      }
+      if (sim.status !== 'RUNNING') return;
+      sim.elapsed += step;
+      sim.stageTime += step;
+      const stage = stages[sim.stageIndex];
+      const progress = THREE.MathUtils.clamp(sim.stageTime / stage.duration, 0, 1);
+      const eased = progress * progress * (3 - 2 * progress);
+      let nextWaferCount = sim.waferCount;
+
+      switch (stage.key) {
+        case 'power':
+        case 'check':
+          sim.targetTemp = 25;
+          sim.gasText = '关闭 · OFF';
+          sim.boatText = '工艺位 · PROCESS';
+          boatAssembly.position.y = 0;
+          nextWaferCount = 0;
+          break;
+        case 'load':
+          sim.targetTemp = 25;
+          sim.gasText = '模拟吹扫 · PURGE (D)';
+          sim.boatText = '下降 · LOWERING';
+          boatAssembly.position.y = -0.55 * eased;
+          nextWaferCount = 0;
+          break;
+        case 'transfer':
+          sim.targetTemp = 25;
+          sim.gasText = '关闭 · OFF';
+          sim.boatText = '装载位 · LOAD';
+          boatAssembly.position.y = -0.55;
+          nextWaferCount = Math.min(20, Math.floor(progress * 21));
+          break;
+        case 'boatLoad':
+          sim.targetTemp = 25;
+          sim.gasText = '模拟吹扫 · PURGE (D)';
+          sim.boatText = progress < 1 ? '上升 · LIFTING' : '工艺位 · PROCESS';
+          boatAssembly.position.y = THREE.MathUtils.lerp(-0.55, 0, eased);
+          nextWaferCount = 20;
+          break;
+        case 'ramp':
+          sim.targetTemp = 800;
+          sim.currentTemp = THREE.MathUtils.lerp(sim.stageStartTemp, 800, progress);
+          sim.gasText = '模拟供气 · ON (D)';
+          sim.boatText = '工艺位 · PROCESS';
+          boatAssembly.position.y = 0;
+          nextWaferCount = 20;
+          break;
+        case 'soak':
+          sim.targetTemp = 800;
+          sim.currentTemp = 800 + Math.sin(sim.elapsed * 1.4) * 0.35;
+          sim.gasText = '模拟供气 · ON (D)';
+          sim.boatText = '工艺位 · PROCESS';
+          nextWaferCount = 20;
+          break;
+        case 'down':
+          sim.targetTemp = 25;
+          sim.currentTemp = THREE.MathUtils.lerp(sim.stageStartTemp, 35, progress);
+          sim.gasText = '模拟吹扫 · PURGE (D)';
+          sim.boatText = '工艺位 · PROCESS';
+          nextWaferCount = 20;
+          break;
+        case 'unload':
+          sim.targetTemp = 25;
+          sim.gasText = '关闭 · OFF';
+          sim.boatText = '下降 · UNLOADING';
+          boatAssembly.position.y = THREE.MathUtils.lerp(0, -0.55, eased);
+          nextWaferCount = Math.max(0, 20 - Math.floor(progress * 21));
+          break;
+      }
+      setSimWaferCount(nextWaferCount);
+      elevatorPlatform.position.y = 0.43 + boatAssembly.position.y;
+      if (sim.stageTime >= stage.duration && sim.stageIndex < stages.length - 1) setStage(sim.stageIndex + 1);
+    }
+
+    function updateSimUI() {
+      const statusClass = sim.status === 'ALARM' || sim.status === 'EMERGENCY'
+        ? 'alarm' : sim.status === 'PAUSED' || sim.status === 'STOPPED'
+          ? 'warning' : sim.status === 'POWER OFF' ? 'off' : '';
+      simUI.statusPill.className = `status-pill ${statusClass}`;
+      simUI.statusPill.textContent = sim.status;
+      mobileStatus.className = `status-pill ${statusClass}`;
+      mobileStatus.textContent = sim.status;
+      simUI.actualTemp.textContent = `${sim.currentTemp.toFixed(sim.currentTemp < 100 ? 1 : 0)} °C`;
+      simUI.actualTemp.className = sim.currentTemp > 200 ? 'hot' : '';
+      simUI.targetTemp.textContent = `${sim.targetTemp.toFixed(0)} °C`;
+      simUI.elapsedTime.textContent = formatTime(sim.elapsed);
+      simUI.waferCount.textContent = `${sim.waferCount}${sim.status === 'POWER OFF' ? ' · 示意' : ''}`;
+      simUI.boatPosition.textContent = sim.boatText;
+      simUI.gasState.textContent = sim.gasText;
+      simUI.gasState.className = sim.gasText.startsWith('关闭') ? 'safe' : '';
+      pauseSimButton.innerHTML = sim.status === 'PAUSED' ? 'RESUME<br>继续' : 'PAUSE<br>暂停';
+    }
+
+    function drawTempChart() {
+      const width = chartCanvas.width;
+      const height = chartCanvas.height;
+      const left = 48, right = 14, top = 15, bottom = 31;
+      const plotWidth = width - left - right;
+      const plotHeight = height - top - bottom;
+      chartContext.clearRect(0, 0, width, height);
+      chartContext.fillStyle = '#0d2231';
+      chartContext.fillRect(0, 0, width, height);
+      chartContext.font = '18px Segoe UI, sans-serif';
+      chartContext.textAlign = 'right';
+      chartContext.textBaseline = 'middle';
+      for (const temperature of [0, 300, 600, 900]) {
+        const y = top + plotHeight * (1 - temperature / 900);
+        chartContext.strokeStyle = 'rgba(108, 151, 173, 0.20)';
+        chartContext.lineWidth = 1;
+        chartContext.beginPath();
+        chartContext.moveTo(left, y);
+        chartContext.lineTo(width - right, y);
+        chartContext.stroke();
+        chartContext.fillStyle = '#6e8c9e';
+        chartContext.fillText(`${temperature}°`, left - 7, y);
+      }
+      chartContext.textAlign = 'left';
+      chartContext.fillStyle = '#6e8c9e';
+      chartContext.fillText(`0  →  ${formatTime(sim.elapsed)}  /  DEMO TIME`, left, height - 13);
+
+      function drawLine(key, color, dashed) {
+        if (tempHistory.length === 0) return;
+        chartContext.strokeStyle = color;
+        chartContext.lineWidth = key === 'actual' ? 3 : 2;
+        chartContext.setLineDash(dashed ? [8, 7] : []);
+        chartContext.beginPath();
+        tempHistory.forEach((sample, index) => {
+          const x = left + (tempHistory.length === 1 ? 0 : index / (tempHistory.length - 1)) * plotWidth;
+          const y = top + (1 - THREE.MathUtils.clamp(sample[key] / 900, 0, 1)) * plotHeight;
+          if (index === 0) chartContext.moveTo(x, y);
+          else chartContext.lineTo(x, y);
+        });
+        chartContext.stroke();
+        chartContext.setLineDash([]);
+      }
+      drawLine('target', '#e5b85e', true);
+      drawLine('actual', '#63d0e9', false);
+      const last = tempHistory[tempHistory.length - 1];
+      if (last) {
+        const x = tempHistory.length === 1 ? left : width - right;
+        const y = top + (1 - THREE.MathUtils.clamp(last.actual / 900, 0, 1)) * plotHeight;
+        chartContext.fillStyle = '#63d0e9';
+        chartContext.beginPath();
+        chartContext.arc(x, y, 4, 0, Math.PI * 2);
+        chartContext.fill();
+      }
+    }
+
+    const heaterCoolColor = new THREE.Color(0x807b72);
+    const heaterHotColor = new THREE.Color(0xb85a35);
+    function updateThermalVisuals() {
+      const heat = THREE.MathUtils.clamp((sim.currentTemp - 25) / 775, 0, 1);
+      materials.heater.color.copy(heaterCoolColor).lerp(heaterHotColor, heat);
+      materials.heater.emissive.setHex(0xff5a24);
+      materials.heater.emissiveIntensity = heat * 1.25;
+      materials.quartz.emissive.setHex(0xff7438);
+      materials.quartz.emissiveIntensity = heat * 0.13;
+      zoneMeshes.forEach((mesh, index) => {
+        mesh.material.emissiveIntensity = heat * (0.8 + 0.12 * Math.sin(sim.elapsed * 0.8 + index));
+        mesh.material.opacity = 0.25 + heat * 0.22;
+      });
+    }
+
+    function updateTransferAnimation() {
+      const stage = stages[sim.stageIndex];
+      const active = sim.status === 'RUNNING' && stage && (stage.key === 'transfer' || stage.key === 'unload');
+      transferWafer.visible = Boolean(active && (sectionActive || componentModeActive));
+      if (!active) {
+        armA.rotation.y = -0.30;
+        armB.rotation.y = 0.42;
+        return;
+      }
+      const frontPoint = new THREE.Vector3(0, 1.10, 1.08);
+      const slotPoint = new THREE.Vector3(0, 0.38 + Math.min(sim.waferCount, 19) * 0.049, coreZ);
+      const middlePoint = new THREE.Vector3(0, 1.08, 0.54);
+      const from = stage.key === 'transfer' ? frontPoint : slotPoint;
+      const to = stage.key === 'transfer' ? slotPoint : frontPoint;
+      const phase = (sim.stageTime * 0.7) % 1;
+      if (phase < 0.5) transferWafer.position.lerpVectors(from, middlePoint, phase * 2);
+      else transferWafer.position.lerpVectors(middlePoint, to, (phase - 0.5) * 2);
+      armA.rotation.y = -0.30 + Math.sin(sim.stageTime * 2.4) * 0.42;
+      armB.rotation.y = 0.42 + Math.cos(sim.stageTime * 2.1) * 0.35;
+    }
+
+    function updateTowerLights(now) {
+      let scenario = simUI.towerScenario.value;
+      if (scenario === 'auto') {
+        if (sim.status === 'ALARM') scenario = 'alarm';
+        else if (sim.status === 'EMERGENCY') scenario = 'emergency';
+        else if (sim.status === 'PAUSED' || sim.status === 'STOPPED') scenario = 'waiting';
+        else if (sim.status === 'RUNNING') scenario = 'running';
+        else if (sim.status === 'COMPLETE') scenario = 'complete';
+        else scenario = 'off';
+      }
+      const activeColor = ['ready', 'running', 'complete'].includes(scenario)
+        ? 'green' : ['warning', 'maintenance', 'waiting'].includes(scenario)
+          ? 'yellow' : ['alarm', 'safety', 'emergency'].includes(scenario) ? 'red' : null;
+      const mode = simUI.towerMode.value;
+      const flashOn = Math.floor(now / 420) % 2 === 0;
+      const colors = { green: 0x43d995, yellow: 0xe5ad39, red: 0xd94b53 };
+      const darkColors = { green: 0x1c4939, yellow: 0x514526, red: 0x51272b };
+      for (const color of ['green', 'yellow', 'red']) {
+        const enabled = color === activeColor && mode !== 'off' && (mode !== 'flash' || flashOn);
+        const material = towerLightMaterials[color];
+        material.color.setHex(enabled ? colors[color] : darkColors[color]);
+        material.emissiveIntensity = enabled ? 2.1 : 0;
+        simUI[`${color}Dot`].style.opacity = enabled ? '0.95' : '0.12';
+      }
+      simUI.towerText.textContent = `${scenario.toUpperCase()} · ${mode.toUpperCase()} (D)`;
+    }
+
+    function updateHotspots() {
+      if (!componentModeActive) return;
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      for (const hotspot of componentHotspots) {
+        hotspot.anchor.getWorldPosition(hotspot.projected);
+        hotspot.projected.project(camera);
+        const visible = hotspot.projected.z > -1 && hotspot.projected.z < 1 &&
+          Math.abs(hotspot.projected.x) < 0.98 && Math.abs(hotspot.projected.y) < 0.98;
+        hotspot.button.hidden = !visible;
+        if (!visible) continue;
+        const x = (hotspot.projected.x * 0.5 + 0.5) * width;
+        const y = (-hotspot.projected.y * 0.5 + 0.5) * height;
+        hotspot.button.style.left = `${x}px`;
+        hotspot.button.style.top = `${y}px`;
+      }
+    }
+
+    // 只在“单击”而非旋转 / 平移拖动后执行部件拾取。
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDown = { x: 0, y: 0 };
+
+    function updatePointer(event) {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    function pickPart(event) {
+      updatePointer(event);
+      raycaster.setFromCamera(pointer, camera);
+      const intersections = raycaster.intersectObject(modelRoot, true);
+      const hit = componentModeActive
+        ? intersections.find(intersection => intersection.object.isMesh && intersection.object.userData.component)
+        : intersections.find(intersection => intersection.object.isMesh && intersection.object.userData.part);
+      return hit ? (componentModeActive ? hit.object.userData.component : hit.object.userData.part) : null;
+    }
+
+    renderer.domElement.addEventListener('pointerdown', event => {
+      pointerDown = { x: event.clientX, y: event.clientY };
+    });
+
+    renderer.domElement.addEventListener('pointerup', event => {
+      const movement = Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y);
+      if (event.button !== 0 || movement > 5) return;
+      const part = pickPart(event);
+      if (part) selectPart(part, false);
+    });
+
+    renderer.domElement.addEventListener('pointermove', event => {
+      if (event.buttons !== 0) {
+        renderer.domElement.style.cursor = 'grabbing';
+        return;
+      }
+      renderer.domElement.style.cursor = pickPart(event) ? 'pointer' : 'grab';
+    });
+
+    renderer.domElement.addEventListener('pointerleave', () => {
+      renderer.domElement.style.cursor = 'default';
+    });
+
+    const clock = new THREE.Clock();
+
+    function updateLabels() {
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      for (const label of labels) {
+        const modeVisible = label.component ? componentModeActive && sectionActive : !componentModeActive;
+        label.element.style.display = modeVisible ? 'block' : 'none';
+        if (!modeVisible) continue;
+        label.anchor.getWorldPosition(label.projected);
+        label.projected.project(camera);
+        const visible = label.projected.z > -1 && label.projected.z < 1 &&
+          Math.abs(label.projected.x) < 1.08 && Math.abs(label.projected.y) < 1.08;
+        label.element.style.opacity = visible ? '1' : '0';
+        if (!visible) continue;
+        const x = (label.projected.x * 0.5 + 0.5) * width;
+        const y = (-label.projected.y * 0.5 + 0.5) * height - 17;
+        label.element.style.transform = `translate(-50%, -50%) translate(${x}px, ${y}px)`;
+      }
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const delta = Math.min(clock.getDelta(), 0.1);
+      advanceSimulation(delta);
+      updateThermalVisuals();
+      updateTransferAnimation();
+      updateTowerLights(performance.now());
+
+      sampleAccumulator += delta;
+      uiAccumulator += delta;
+      if (sampleAccumulator >= 0.15) {
+        sampleAccumulator = 0;
+        tempHistory.push({ time: sim.elapsed, actual: sim.currentTemp, target: sim.targetTemp });
+        if (tempHistory.length > 240) tempHistory.shift();
+        drawTempChart();
+      }
+      if (uiAccumulator >= 0.10) {
+        uiAccumulator = 0;
+        updateSimUI();
+      }
+
+      // 时间指数平滑 + smoothstep 缓动；所有模块始终以初始位置为基准，避免漂移。
+      const smoothing = 1 - Math.exp(-delta * 6.2);
+      currentExplode = THREE.MathUtils.lerp(currentExplode, targetExplode, smoothing);
+      if (Math.abs(currentExplode - targetExplode) < 0.0001) currentExplode = targetExplode;
+      const eased = currentExplode * currentExplode * (3 - 2 * currentExplode);
+      for (const module of modules) {
+        const destination = module.origin.clone().addScaledVector(module.offset, eased);
+        module.group.position.copy(destination);
+      }
+
+      if (cameraTransition) {
+        const cameraSmoothing = 1 - Math.exp(-delta * 5.2);
+        camera.position.lerp(cameraGoal, cameraSmoothing);
+        controls.target.lerp(targetGoal, cameraSmoothing);
+        if (camera.position.distanceTo(cameraGoal) < 0.006 && controls.target.distanceTo(targetGoal) < 0.003) {
+          camera.position.copy(cameraGoal);
+          controls.target.copy(targetGoal);
+          cameraTransition = false;
+        }
+      }
+
+      controls.update();
+      scene.updateMatrixWorld(true);
+
+      if (selectedPart) {
+        selectionBounds.copy(getPartBounds(selectedPart));
+        selectionHelper.visible = true;
+      }
+
+      updateLabels();
+      updateHotspots();
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    resetSimulation();
+    setSectionView(false);
+    setComponentMode(false);
+    showMobilePanel(null);
+    renderer.render(scene, camera);
+    document.getElementById('loading').classList.add('done');
+    setTimeout(() => { document.getElementById('loading').hidden = true; }, 450);
+    animate();
+  </script>
+</body>
+</html>
